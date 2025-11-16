@@ -42,13 +42,13 @@ export default function Header() {
         }
 
         if (currentScroll >= getOffset(skillEl))
-            document.documentElement.querySelector(`[data-item=${skillEl?.getAttribute('id')}]`)?.classList.add('active');
+            return document.documentElement.querySelector(`[data-item=${skillEl?.getAttribute('id')}]`)?.classList.add('active');
         if (currentScroll >= getOffset(careerEl))
-            document.documentElement.querySelector(`[data-item=${careerEl?.getAttribute('id')}]`)?.classList.add('active');
+            return document.documentElement.querySelector(`[data-item=${careerEl?.getAttribute('id')}]`)?.classList.add('active');
         if (currentScroll >= getOffset(sideEl))
-            document.documentElement.querySelector(`[data-item=${sideEl?.getAttribute('id')}]`)?.classList.add('active');
+            return document.documentElement.querySelector(`[data-item=${sideEl?.getAttribute('id')}]`)?.classList.add('active');
         if (currentScroll >= getOffset(contactEl))
-            document.documentElement.querySelector(`[data-item=${contactEl?.getAttribute('id')}]`)?.classList.add('active');
+            return document.documentElement.querySelector(`[data-item=${contactEl?.getAttribute('id')}]`)?.classList.add('active');
 
         document.documentElement.querySelector(`[data-item=${homeEl?.getAttribute('id')}]`)?.classList.add('active');
     }

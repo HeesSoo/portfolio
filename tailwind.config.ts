@@ -13,6 +13,22 @@ const config: Config = {
         "gradient-conic":
           "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
       },
+      perspective: {
+        '1800': '1800px',
+      },
+      transformStyle: {
+        '3d': 'preserve-3d',
+      },
+      backfaceVisibility: {
+        'hidden': 'hidden',
+      },
+      colors: {
+        'magazine-bg': '#e2e2f5',
+        'magazine-yellow': '#ffce14',
+      },
+      transitionTimingFunction: {
+        'magazine': 'cubic-bezier(0.600, 0.045, 0.165, 1.000)',
+      },
     },
   },
   plugins: [],

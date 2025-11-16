@@ -6,6 +6,10 @@
     --foreground-rgb: 0, 0, 0;
     --background-start-rgb: 214, 219, 220;
     --background-end-rgb: 255, 255, 255;
+    --magazine-margin: 110px;
+    --magazine-background: #e2e2f5;
+    --magazine-perspective: 1800px;
+    --magazine-yellow: #ffce14;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -17,6 +21,8 @@
 }
 * {
     font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 .page {
@@ -45,4 +51,101 @@
     .text-balance {
         text-wrap: balance;
     }
+
+    .perspective-1800 {
+        perspective: var(--magazine-perspective);
+    }
+
+    .preserve-3d {
+        transform-style: preserve-3d;
+    }
+
+    .backface-hidden {
+        backface-visibility: hidden;
+    }
+
+    .clip-path-full {
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+    }
+
+    .clip-path-hidden {
+        clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+    }
+
+    .clip-path-left {
+        clip-path: polygon(0% 0%, 50% 0, 50% 100%, 0% 100%);
+    }
+
+    .clip-path-right {
+        clip-path: polygon(50% 0%, 100% 0%, 100% 100%, 50% 100%);
+    }
+
+    .text-3d {
+        text-shadow:
+            1px 1px 0px rgba(0, 0, 0, 0.1),
+            2px 2px 0px rgba(0, 0, 0, 0.1),
+            3px 3px 0px rgba(0, 0, 0, 0.1);
+    }
+}
+
+/* Magazine specific animations */
+@keyframes pageFlip {
+    0% {
+        transform: rotateY(0deg);
+    }
+    100% {
+        transform: rotateY(-180deg);
+    }
+}
+
+@keyframes fadeInBlur {
+    0% {
+        opacity: 0;
+        filter: blur(10px);
+    }
+    100% {
+        opacity: 1;
+        filter: blur(0);
+    }
+}
+
+@keyframes textReveal {
+    0% {
+        transform: translateZ(500px);
+        opacity: 0;
+    }
+    100% {
+        transform: translateZ(0);
+        opacity: 1;
+    }
+}
+
+.magazine-page-flip {
+    animation: pageFlip 1s cubic-bezier(0.600, 0.045, 0.165, 1.000);
+}
+
+.magazine-content-reveal {
+    animation: fadeInBlur 1s 0.5s cubic-bezier(0.600, 0.045, 0.165, 1.000) forwards;
+}
+
+.magazine-text-reveal {
+    animation: textReveal 1.5s 0.4s cubic-bezier(0.600, 0.045, 0.165, 1.000) forwards;
+}
+
+/* Custom scrollbar for better UX */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #555;
 }
