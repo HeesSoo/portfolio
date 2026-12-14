@@ -1,7 +1,8 @@
 "use client";
 // `/` 게임 월드(S-01~S-06, S-08, S-09). 상태는 [data-testid="world"]의 data 속성으로도 보인다(스펙 "테스트용 상태 읽기").
+// 걸음마다 이 컴포넌트를 다시 그리지 않는다: player·zoneId는 구독하지 않고, data-player-x/y·data-zone은 store 구독으로 DOM에 직접 쓴다.
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { WorldContext, type WorldContextValue } from "./context";
 import { Hud } from "./hud";
 import { Minimap } from "./minimap";
@@ -18,8 +19,27 @@ import { InputState, keyCommand, keyDir } from "@/lib/input";
 import { GameBus } from "@/lib/game-bus";
 import { zoneName, type World } from "@/lib/world";
 import type { Resume } from "@/lib/content";
+import { preloadGame } from "./game-preload";
 
-const GameCanvas = dynamic(() => import("./game-canvas"), { ssr: false });
+// 캔버스 청크를 받기 시작할 때 게임 청크(game/start + Phaser)도 함께 받기 시작한다(폭포 3단 → 1단)
+const GameCanvas = dynamic(
+  () => {
+    preloadGame().catch(() => undefined);
+    return import("./game-canvas");
+  },
+  { ssr: false },
+);
+
+// useLayoutEffect는 서버에서 경고를 내므로 브라우저에서만
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/** 큰 지도: 열려 있을 때만 플레이어 위치를 구독한다 */
+function LiveMapDialog(props: Omit<Parameters<typeof MapDialog>[0], "player" | "zoneId"> & { store: WorldStore }) {
+  const { store, ...rest } = props;
+  const player = useWorld(store, (s) => s.player);
+  const zoneId = useWorld(store, (s) => s.zoneId);
+  return <MapDialog {...rest} player={player} zoneId={zoneId} />;
+}
 
 /** 글자를 치는 자리(입력란)나 누를 수 있는 요소(링크·버튼)에 포커스가 있으면 살펴보기 키를 가로채지 않는다 */
 function isInteractiveTarget(t: EventTarget | null) {
@@ -44,12 +64,9 @@ export function WorldApp({ resume, world }: { resume: Resume; world: World }) {
   const [input] = useState(() => new InputState());
   const [bus] = useState(() => new GameBus());
   const worldRef = useRef<HTMLDivElement>(null);
-  const [zoneFont, setZoneFont] = useState("");
   const [attempt, setAttempt] = useState(0);
 
   const status = useWorld(store, (s) => s.status);
-  const player = useWorld(store, (s) => s.player);
-  const zoneId = useWorld(store, (s) => s.zoneId);
   const dialog = useWorld(store, (s) => s.dialog);
   const projectIndex = useWorld(store, (s) => s.projectIndex);
   const seen = useWorld(store, (s) => s.seenProjects);
@@ -95,10 +112,35 @@ export function WorldApp({ resume, world }: { resume: Resume; world: World }) {
     return () => mq.removeEventListener?.("change", apply);
   }, [store]);
 
-  // 맵 위 구역 표지 글꼴(next/font가 만든 이름)
+  // 테스트용 상태 속성(data-player-x/y, data-zone): 걸음마다 React를 거치지 않고 바로 쓴다(값·시점은 store와 같다)
+  useIsoLayoutEffect(() => {
+    const write = (s: ReturnType<WorldStore["getState"]>) => {
+      const el = worldRef.current;
+      if (!el) return;
+      el.setAttribute("data-player-x", String(s.player.x));
+      el.setAttribute("data-player-y", String(s.player.y));
+      el.setAttribute("data-zone", s.zoneId);
+    };
+    write(store.getState());
+    return store.subscribe((s, prev) => {
+      if (s.player !== prev.player || s.zoneId !== prev.zoneId) write(s);
+    });
+  }, [store]);
+
+  // `?perf=1`이면 측정 오버레이를 띄운다(없으면 오버레이 코드는 받지도 않는다)
   useEffect(() => {
-    const family = getComputedStyle(document.documentElement).getPropertyValue("--font-galmuri").trim();
-    setZoneFont(family || "monospace");
+    if (!/[?&]perf=1(?:&|$)/.test(window.location.search)) return;
+    let stop: (() => void) | undefined;
+    let alive = true;
+    import("./perf-overlay")
+      .then((m) => {
+        if (alive) stop = m.startPerfOverlay();
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+      stop?.();
+    };
   }, []);
 
   // 대화상자가 열리면 이동 입력을 비운다(REQ-12)
@@ -185,9 +227,9 @@ export function WorldApp({ resume, world }: { resume: Resume; world: World }) {
           className="world"
           data-testid="world"
           data-state={status}
-          data-player-x={player.x}
-          data-player-y={player.y}
-          data-zone={zoneId}
+          data-player-x={store.getState().player.x}
+          data-player-y={store.getState().player.y}
+          data-zone={store.getState().zoneId}
           data-dialog={dialog ?? "none"}
           data-reduced-motion={reducedMotion ? "true" : "false"}
           tabIndex={-1}
@@ -199,7 +241,7 @@ export function WorldApp({ resume, world }: { resume: Resume; world: World }) {
             if (document.activeElement !== e.currentTarget && !e.currentTarget.querySelector("canvas:focus")) focusGame();
           }}
         >
-          {status !== "error" && zoneFont ? <GameCanvas key={attempt} zoneFont={zoneFont} kinds={kinds} /> : null}
+          {status !== "error" ? <GameCanvas key={attempt} kinds={kinds} /> : null}
           {status === "ready" ? (
             <>
               <Bubble />
@@ -232,14 +274,13 @@ export function WorldApp({ resume, world }: { resume: Resume; world: World }) {
         ) : null}
         {dialog === "contact" ? <ContactDialog email={resume.profile.email} place={exitName} onClose={close} returnFocus={focusGame} /> : null}
         {dialog === "map" ? (
-          <MapDialog
+          <LiveMapDialog
+            store={store}
             world={world}
             projects={resume.projects}
             seen={seen}
             aboutSeen={aboutSeen}
             contactSeen={contactSeen}
-            player={player}
-            zoneId={zoneId}
             kinds={kinds}
             onClose={close}
             returnFocus={focusGame}

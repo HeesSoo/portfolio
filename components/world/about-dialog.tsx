@@ -1,13 +1,35 @@
 "use client";
 // S-02 내 정보 팝업(D7). 사실은 모두 resume.json에서.
 import { Dialog } from "./dialog";
+import { useEffect, useState } from "react";
 import { PixelSvg } from "./pixel-svg";
-import { NPC } from "@/lib/pixel-art";
+import type { PixelArt } from "@/lib/pixel-art";
 import type { Resume } from "@/lib/content";
 import type { World } from "@/lib/world";
 
+// 그림 데이터(JSON)는 첫 화면 JS에 넣지 않고 팝업을 열 때 불러온다(게임이 먼저 불러 두므로 대개 캐시에 있다)
+let npcCache: PixelArt | null = null;
+function useNpcArt() {
+  const [art, setArt] = useState<PixelArt | null>(npcCache);
+  useEffect(() => {
+    if (art) return;
+    let alive = true;
+    import("@/lib/pixel-art")
+      .then((m) => {
+        npcCache = m.NPC;
+        if (alive) setArt(m.NPC);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [art]);
+  return art;
+}
+
 export function AboutDialog({ resume, world, onClose, returnFocus }: { resume: Resume; world: World; onClose: () => void; returnFocus: () => void }) {
   const { profile, careers, skills, education } = resume;
+  const npc = useNpcArt();
   const entrance = world.zones[0]?.name;
   const next = world.zones[1]?.name;
   return (
@@ -34,7 +56,7 @@ export function AboutDialog({ resume, world, onClose, returnFocus }: { resume: R
       <div className="dlg-body dlg-body--split">
         <div className="dlg-aside">
           <div className="about-frame">
-            <PixelSvg art={NPC} scale={8} />
+            {npc ? <PixelSvg art={npc} scale={4} /> : null}
           </div>
           <h2 id="about-title" className="dlg-title">
             {profile.name}

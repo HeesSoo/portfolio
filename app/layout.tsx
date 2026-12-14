@@ -3,23 +3,26 @@ import localFont from "next/font/local";
 import { resume } from "@/lib/content";
 import "./globals.css";
 
-// 글꼴은 npm 패키지(galmuri, pretendard)의 woff2를 next/font/local로 내장한다(D2, 외부 CDN 없음)
+// 글꼴은 npm 패키지(galmuri, pretendard)의 woff2를 next/font/local로 내장한다(D2, 외부 CDN 없음).
+// 경량화: 화면에 나올 수 있는 글자만 남긴 서브셋(app/fonts/, scripts/subset-fonts.mjs로 만든다)을 쓴다.
+// 내용(content/*.json)이나 화면 문구를 바꾸면 `node scripts/subset-fonts.mjs`로 다시 만든다(tests/unit/font-subset.test.ts가 빠진 글자를 잡는다).
 const galmuri = localFont({
-  src: "../node_modules/galmuri/dist/Galmuri11.woff2",
+  src: "./fonts/Galmuri11.subset.woff2",
   variable: "--font-galmuri",
   display: "swap",
   preload: true,
   fallback: ["monospace"],
 });
 
+// Pretendard는 400·700 두 굵기만(500은 기술 칩 한 곳뿐이라 400으로 합쳤다)
 const pretendard = localFont({
   src: [
-    { path: "../node_modules/pretendard/dist/web/static/woff2-subset/Pretendard-Regular.subset.woff2", weight: "400", style: "normal" },
-    { path: "../node_modules/pretendard/dist/web/static/woff2-subset/Pretendard-Medium.subset.woff2", weight: "500", style: "normal" },
-    { path: "../node_modules/pretendard/dist/web/static/woff2-subset/Pretendard-Bold.subset.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/Pretendard-Regular.subset.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/Pretendard-Bold.subset.woff2", weight: "700", style: "normal" },
   ],
   variable: "--font-pretendard",
   display: "swap",
+  preload: true,
   fallback: ["system-ui", "sans-serif"],
 });
 
