@@ -1,0 +1,51 @@
+{
+  "map": {
+    "width": 64,
+    "height": 28,
+    "tileSize": 32,
+    "start": { "x": 4, "y": 13 },
+    "minimap": { "width": 256, "height": 112 }
+  },
+  "zones": [
+    { "id": "entrance", "name": "① 입구", "xMin": 1, "xMax": 10 },
+    { "id": "dkbmc", "name": "② 디케이비엠시관", "xMin": 12, "xMax": 32 },
+    { "id": "investi", "name": "③ 인베스티관", "xMin": 34, "xMax": 42 },
+    { "id": "megazone", "name": "④ 메가존클라우드관", "xMin": 44, "xMax": 49 },
+    { "id": "exit", "name": "⑤ 출구", "xMin": 52, "xMax": 62 }
+  ],
+  "areas": [
+    { "id": "garden", "name": "사이드 정원", "zone": "megazone", "x0": 44, "y0": 18, "x1": 49, "y1": 23 }
+  ],
+  "objects": [
+    { "id": "npc", "kind": "npc", "x": 6, "y": 11, "label": "내 정보", "opens": "about" },
+    { "id": "sign", "kind": "sign", "x": 3, "y": 10, "label": "안내판", "opens": "help" },
+    { "id": "frame", "kind": "frame", "x": 3, "y": 17, "label": "이력 액자", "opens": "about" },
+    { "id": "booth-p01", "kind": "booth", "x": 14, "y": 10, "label": "대한항공", "opens": "project", "projectId": "p01" },
+    { "id": "booth-p02", "kind": "booth", "x": 17, "y": 17, "label": "더 스타트", "opens": "project", "projectId": "p02" },
+    { "id": "booth-p03", "kind": "booth", "x": 20, "y": 10, "label": "대상", "opens": "project", "projectId": "p03" },
+    { "id": "booth-p04", "kind": "booth", "x": 23, "y": 17, "label": "삼성전기", "opens": "project", "projectId": "p04" },
+    { "id": "booth-p05", "kind": "booth", "x": 26, "y": 10, "label": "넥센타이어", "opens": "project", "projectId": "p05" },
+    { "id": "booth-p06", "kind": "booth", "x": 29, "y": 17, "label": "Salesforce 내부 패키지 및 공통 프레임워크 개발", "opens": "project", "projectId": "p06" },
+    { "id": "booth-p07", "kind": "booth", "x": 36, "y": 10, "label": "오늘의집", "opens": "project", "projectId": "p07" },
+    { "id": "booth-p08", "kind": "booth", "x": 39, "y": 17, "label": "한화비전", "opens": "project", "projectId": "p08", "mark": "metric" },
+    { "id": "booth-p09", "kind": "booth", "x": 46, "y": 10, "label": "필립모리스", "opens": "project", "projectId": "p09" },
+    { "id": "booth-reviewer", "kind": "booth", "x": 46, "y": 20, "label": "Reviewer", "opens": "project", "projectId": "reviewer" },
+    { "id": "mailbox", "kind": "mailbox", "x": 55, "y": 10, "label": "Contact", "opens": "contact" },
+    { "id": "pdf-board", "kind": "board", "x": 55, "y": 17, "label": "PDF 다운로드", "opens": "pdf" },
+    { "id": "text-door", "kind": "door", "x": 58, "y": 17, "label": "텍스트 버전", "opens": "resume" }
+  ],
+  "layout": {
+    "path": { "xMin": 1, "xMax": 62, "yMin": 13, "yMax": 14 },
+    "gardenPath": { "x0": 46, "y0": 15, "x1": 47, "y1": 18 },
+    "halls": [
+      { "id": "entrance", "x0": 1, "y0": 7, "x1": 10, "y1": 20 },
+      { "id": "dkbmc", "x0": 12, "y0": 7, "x1": 32, "y1": 20 },
+      { "id": "investi", "x0": 34, "y0": 7, "x1": 42, "y1": 20 },
+      { "id": "megazone", "x0": 44, "y0": 7, "x1": 49, "y1": 16, "bottomDoor": { "xMin": 46, "xMax": 47 } },
+      { "id": "exit", "x0": 52, "y0": 7, "x1": 62, "y1": 20 }
+    ],
+    "garden": { "x0": 44, "y0": 18, "x1": 49, "y1": 23, "topDoor": { "xMin": 46, "xMax": 47 } },
+    "trees": [[2,2],[6,3],[11,2],[16,4],[24,2],[30,3],[36,2],[43,3],[51,2],[57,3],[61,5],[2,23],[7,25],[13,23],[19,25],[26,23],[31,25],[38,24],[41,22],[53,24],[58,23],[61,25],[11,10],[33,17],[51,11]],
+    "flowers": [[45,19],[48,19],[45,22],[48,22],[47,21],[44,25],[50,24]]
+  }
+}
