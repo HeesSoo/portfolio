@@ -48,16 +48,26 @@ export const PLAYER_WALK_B = person(P.sky, [], [
   [7, 13, 2, 3, P.ink],
 ]);
 /** 뒤돌아 선 모습(위로 걸을 때): 얼굴 대신 머리카락 */
-export const PLAYER_BACK: PixelArt = {
-  w: 12,
-  h: 16,
-  rects: [
-    [3, 0, 6, 7, P.hair],
-    [2, 7, 8, 6, P.sky],
-    [3, 13, 2, 3, P.ink],
-    [7, 13, 2, 3, P.ink],
-  ],
-};
+function back(legs: PixelRect[] = [
+  [3, 13, 2, 3, P.ink],
+  [7, 13, 2, 3, P.ink],
+]): PixelArt {
+  return {
+    w: 12,
+    h: 16,
+    rects: [[3, 0, 6, 7, P.hair], [2, 7, 8, 6, P.sky], ...legs],
+  };
+}
+export const PLAYER_BACK = back();
+/** 뒷모습 걷기 두 동작(다리 번갈아) */
+export const PLAYER_BACK_A = back([
+  [3, 13, 2, 3, P.ink],
+  [7, 13, 2, 2, P.ink],
+]);
+export const PLAYER_BACK_B = back([
+  [3, 13, 2, 2, P.ink],
+  [7, 13, 2, 3, P.ink],
+]);
 
 export const NPC = person(P.sunset, [
   [2, 1, 1, 5, P.hair],

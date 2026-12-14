@@ -73,8 +73,11 @@ export function isOnPath(world: World, x: number, y: number) {
 export function tileKind(world: World, x: number, y: number): TileKind {
   const { width, height } = world.map;
   if (x < 0 || y < 0 || x >= width || y >= height) return "out";
-  if (x === 0 || y === 0 || x === width - 1 || y === height - 1) return "border";
   const layout = world.layout;
+  if (x === 0 || y === 0 || x === width - 1 || y === height - 1) {
+    // 맵 끝에 붙은 관은 테두리 칸이 그 관의 벽이다(길이 맵 밖으로 뚫려 보이지 않게)
+    return layout?.halls.some((h) => inRect(x, y, h)) ? "wall" : "border";
+  }
   if (!layout) return "grass";
   let kind: TileKind = "grass";
   const onPath = isOnPath(world, x, y);
@@ -138,6 +141,52 @@ export function progressLabel(projects: readonly { id: string }[], seenIds: read
 export function seenCount(projects: readonly { id: string }[], seenIds: readonly string[]) {
   const seen = new Set(seenIds);
   return projects.filter((p) => seen.has(p.id)).length;
+}
+
+/** 말풍선 아래 끝의 맵 y(px). 기본은 대상 위 6px(REQ-04).
+ *  말풍선(가로 width, 세로 height)이 플레이어 칸을 덮으면 플레이어 위 6px로 올려 캐릭터를 가리지 않는다. */
+export function bubbleBottom(target: Point, player: Point, tileSize: number, size: { width: number; height: number }): number {
+  const T = tileSize;
+  const gap = 6;
+  const base = target.y * T - gap;
+  if (player.y >= target.y) return base;
+  const cx = target.x * T + T / 2;
+  const left = cx - size.width / 2;
+  const right = cx + size.width / 2;
+  const top = base - size.height;
+  const pl = player.x * T;
+  const pr = pl + T;
+  const pt = player.y * T;
+  const pb = pt + T;
+  const overlaps = pl < right && pr > left && pt < base && pb > top;
+  return overlaps ? Math.min(base, pt - gap) : base;
+}
+
+/** 걷기 그림 한 장의 시간(ms). 칸 수가 아니라 시간으로 A·B를 번갈아 보인다 */
+export const WALK_FRAME_MS = 130;
+
+/** 걷기 그림: 걷는 중 지난 시간(ms) → "a" | "b", 멈춤이거나 줄인 움직임이면 "stand" */
+export function walkPose(walkingMs: number | null, reducedMotion: boolean): "stand" | "a" | "b" {
+  if (walkingMs === null || !motionSettings(reducedMotion).walkAnimation) return "stand";
+  return Math.floor(Math.max(0, walkingMs) / WALK_FRAME_MS) % 2 === 0 ? "a" : "b";
+}
+
+/** 카메라 따라가기 비율을 프레임 시간에 맞춘다(60fps 기준 lerp). lerp가 1이면 바로 붙는다 */
+export function followFactor(lerp: number, deltaMs: number): number {
+  if (lerp >= 1) return 1;
+  if (lerp <= 0) return 0;
+  const frames = Math.max(0, deltaMs) / (1000 / 60);
+  return 1 - Math.pow(1 - lerp, frames);
+}
+
+/** 카메라 scroll을 맵 안으로(맵이 화면보다 작으면 0) */
+export function clampScroll(scroll: number, mapSize: number, viewSize: number): number {
+  return Math.min(Math.max(scroll, 0), Math.max(0, mapSize - viewSize));
+}
+
+/** 두 사각형(x, y, w, h)이 겹치는가 */
+export function rectsOverlap(a: { x: number; y: number; w: number; h: number }, b: { x: number; y: number; w: number; h: number }, margin = 0) {
+  return a.x < b.x + b.w + margin && a.x + a.w + margin > b.x && a.y < b.y + b.h + margin && a.y + a.h + margin > b.y;
 }
 
 /** 줄인 움직임 설정(REQ-23) */

@@ -1,5 +1,6 @@
 "use client";
 // S-01 HUD: 구역 이름, 진행 표시, 텍스트 버전·PDF·도움말, 조작 안내(D5, REQ-08)
+// data-hud-block: 맵 위 구역 표지가 피해 가는 상자(game/start.ts)
 import { useWorldContext } from "./context";
 import { DocIcon, DownloadIcon, MapIcon } from "./icons";
 import { useWorld } from "@/lib/store";
@@ -20,14 +21,14 @@ export function Hud() {
   return (
     <>
       <div className="hud-left">
-        <div className="hud-zone">{zoneName(world, zoneId)}</div>
-        <ul className="hud-progress" aria-label="진행">
+        <div className="hud-zone" data-hud-block="">{zoneName(world, zoneId)}</div>
+        <ul className="hud-progress" aria-label="진행" data-hud-block="">
           <li className={`hud-chip only-desk ${aboutSeen ? "hud-chip--done" : "hud-chip--todo"}`}>{aboutSeen ? "내 정보 ✓" : "내 정보"}</li>
           <li className="hud-chip">{progressLabel(resume.projects, seen)}</li>
           <li className={`hud-chip only-desk ${contactSeen ? "hud-chip--done" : "hud-chip--todo"}`}>{contactSeen ? "Contact ✓" : "Contact"}</li>
         </ul>
       </div>
-      <div className="hud-right">
+      <div className="hud-right" data-hud-block="">
         <a className="btn btn--secondary hud-btn" href="/resume">
           <DocIcon />
           <span className="hud-btn-text">텍스트 버전</span>
