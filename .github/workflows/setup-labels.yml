@@ -1,0 +1,24 @@
+# 저장소를 만든 뒤 Actions 탭에서 한 번 실행한다(Run workflow). AI를 쓰지 않는다.
+name: setup-labels
+on: workflow_dispatch
+permissions:
+  issues: write
+jobs:
+  labels:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mk() { gh label create "$1" -R "$GITHUB_REPOSITORY" --color "$2" --description "$3" --force; }
+          mk 서비스   0e8a16 "서비스 전체 기획 이슈"
+          mk 화면     a371f7 "디자인 단계가 들어가는 이슈"
+          mk 문서     8b949e "기획 문서만 바꿈"
+          mk 버그     d73a4a "버그 수정"
+          mk 팀대기   bfd4f2 "일정 루틴이 순서대로 집을 이슈"
+          mk 팀시작   5319e7 "붙이면 이벤트 루틴이 바로 시작"
+          mk 진행중   1d76db "팀이 지금 진행 중"
+          mk needs-pm cf222e "희수 님의 결정이 필요해 멈춤"
+          mk harness  6e7781 ".claude/ .github/ CLAUDE.md를 바꾸는 PR (팀장이 확인 후 merge)"
+          mk 보류     fef2c0 "QA 4차까지 통과 못 해 미뤄 둠. 팀시작을 붙이면 다시 시도"
+          mk escaped  b60205 "merge 뒤에 발견된 결함"

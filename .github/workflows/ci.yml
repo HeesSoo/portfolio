@@ -1,0 +1,69 @@
+# AI가 돌지 않는 검사만 한다. API 키·Claude 토큰이 필요 없다.
+# develop 브랜치 보호에서 이 job 이름(test)을 필수 검사로 지정한다(START_HERE_KO.md 3장).
+name: ci
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # QA만 인수 테스트를 바꿀 수 있다. tests/acceptance/를 바꾼 커밋마다 마지막 문단에 'Acceptance: qa' 트레일러가 있어야 한다.
+      # 작업 PR(기준 develop 등)에서만 본다. 릴리스 PR(기준 main)은 develop의 squash 커밋을 다시 보게 되므로 건너뛴다.
+      - name: 인수 테스트 보호
+        if: github.event_name == 'pull_request' && github.base_ref != 'main'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          BAD=0
+          for c in $(git rev-list --no-merges "$BASE..$HEAD_SHA"); do
+            if git diff-tree --no-commit-id --name-only -r "$c" | grep -q '^tests/acceptance/'; then
+              if ! git log -1 --format=%B "$c" | git interpret-trailers --parse | grep -qx 'Acceptance: qa'; then
+                echo "::error::커밋 $(git log -1 --format='%h %s' "$c") 이(가) 'Acceptance: qa' 표시 없이 인수 테스트를 바꿨어요"
+                BAD=1
+              fi
+            fi
+          done
+          exit $BAD
+
+      # .github/, .claude/(에이전트 메모리 제외), CLAUDE.md를 바꾸는 PR은 harness 라벨이 있어야 한다. 팀장이 라벨을 붙이고 merge한다.
+      - name: 자동화 설정 보호
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HAS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'harness') }}
+        run: |
+          CHANGED=$(git diff --name-only "$BASE...$HEAD_SHA" | grep -E '^(\.github/|\.claude/|CLAUDE\.md$)' | grep -v '^\.claude/agent-memory/' || true)
+          if [ -n "$CHANGED" ] && [ "$HAS_LABEL" != "true" ]; then
+            echo "::error::자동화 설정 파일이 바뀌었어요. 의도한 변경이면 PR에 harness 라벨을 붙여 주세요."
+            echo "$CHANGED"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+
+      # 프로젝트 뼈대 이슈 전(기획 문서만 있을 때)에는 package.json이 없으므로 건너뛴다.
+      - name: lint / test / build
+        run: |
+          if [ ! -f package.json ]; then
+            echo "package.json이 아직 없어 코드 검사를 건너뜁니다(기획 단계)."
+            exit 0
+          fi
+          if [ -f package-lock.json ]; then npm ci; else echo "::error::package-lock.json이 없어요. npm install 뒤 커밋해 주세요."; exit 1; fi
+          npm run lint
+          npm test
+          npm run build
