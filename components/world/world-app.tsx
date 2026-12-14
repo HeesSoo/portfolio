@@ -14,9 +14,9 @@ import { ContactDialog } from "./contact-dialog";
 import { MapDialog } from "./map-dialog";
 import { HelpDialog } from "./help-dialog";
 import { createWorldStore, useWorld, type WorldStore } from "@/lib/store";
-import { InputState } from "@/lib/input";
+import { InputState, keyCommand, keyDir } from "@/lib/input";
 import { GameBus } from "@/lib/game-bus";
-import { keyToDir, zoneName, type World } from "@/lib/world";
+import { zoneName, type World } from "@/lib/world";
 import type { Resume } from "@/lib/content";
 
 const GameCanvas = dynamic(() => import("./game-canvas"), { ssr: false });
@@ -112,44 +112,45 @@ export function WorldApp({ resume, world }: { resume: Resume; world: World }) {
     const onDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const s = store.getState();
-      const dir = keyToDir(e.key);
+      // 한글 자판(e.key가 "ㄷ"·"ㅈ" 등)이어도 자판 위치(e.code)로 같은 명령이 된다
+      const cmd = keyCommand(e);
       const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
       if (typing) return;
       if (s.dialog) {
         // 열린 것과 같은 키는 닫기(큰 지도 M, 도움말 ?). 다른 대화상자는 열지 않는다(AC-44)
-        if ((e.key === "m" || e.key === "M") && s.dialog === "map") {
+        if (cmd?.kind === "map" && s.dialog === "map") {
           e.preventDefault();
           s.closeDialog();
-        } else if (e.key === "?" && s.dialog === "help") {
+        } else if (cmd?.kind === "help" && s.dialog === "help") {
           e.preventDefault();
           s.closeDialog();
         }
         return;
       }
-      if (s.status !== "ready") return;
-      if (dir) {
+      if (s.status !== "ready" || !cmd) return;
+      if (cmd.kind === "move") {
         e.preventDefault();
-        input.press(dir);
+        input.press(cmd.dir);
         return;
       }
       if (e.repeat) return;
-      if (e.key === "e" || e.key === "E" || e.key === "Enter" || e.key === " ") {
+      if (cmd.kind === "examine") {
         // Enter·Space는 포커스된 링크·버튼의 기본 동작에 맡긴다. E는 그런 동작이 없으니
         // 포커스가 HUD·보기 버튼 등에 남아 있어도(좁은 화면 포함) 살펴보기로 쓴다
-        if (e.key !== "e" && e.key !== "E" && isInteractiveTarget(e.target)) return;
+        if (cmd.via !== "e" && isInteractiveTarget(e.target)) return;
         e.preventDefault(); // Enter가 새로 포커스 받은 닫기 버튼을 누르지 않게
-        if (e.key === " ") swallowSpaceUp = true;
+        if (cmd.via === "space") swallowSpaceUp = true;
         interact();
-      } else if (e.key === "m" || e.key === "M") {
+      } else if (cmd.kind === "map") {
         e.preventDefault();
         s.openDialog("map");
-      } else if (e.key === "?") {
+      } else if (cmd.kind === "help") {
         e.preventDefault();
         s.openDialog("help");
       }
     };
     const onUp = (e: KeyboardEvent) => {
-      const dir = keyToDir(e.key);
+      const dir = keyDir(e);
       if (dir) input.release(dir);
       // Space는 keyup에서 버튼을 누르므로, 살펴보기에 쓴 Space는 여기서 막는다
       if (e.key === " " && swallowSpaceUp) {
