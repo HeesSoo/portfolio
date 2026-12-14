@@ -62,7 +62,7 @@ function ContentPage() {
 function QuotePage() {
     return (
         <blockquote className="text-5xl font-light italic text-center leading-relaxed max-w-4xl">
-            "Fashion is the armor to survive the reality of everyday life"
+            &ldquo;Fashion is the armor to survive the reality of everyday life&rdquo;
             <footer className="text-2xl mt-12 not-italic text-gray-600">
                 - Bill Cunningham
             </footer>

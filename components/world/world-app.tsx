@@ -1,0 +1,243 @@
+"use client";
+// `/` 게임 월드(S-01~S-06, S-08, S-09). 상태는 [data-testid="world"]의 data 속성으로도 보인다(스펙 "테스트용 상태 읽기").
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { WorldContext, type WorldContextValue } from "./context";
+import { Hud } from "./hud";
+import { Minimap } from "./minimap";
+import { Bubble } from "./bubble";
+import { TouchControls } from "./touch-controls";
+import { LoadingScreen, ErrorScreen } from "./status-screens";
+import { AboutDialog } from "./about-dialog";
+import { ProjectDialog } from "./project-dialog";
+import { ContactDialog } from "./contact-dialog";
+import { MapDialog } from "./map-dialog";
+import { HelpDialog } from "./help-dialog";
+import { createWorldStore, useWorld, type WorldStore } from "@/lib/store";
+import { InputState } from "@/lib/input";
+import { GameBus } from "@/lib/game-bus";
+import { keyToDir, zoneName, type World } from "@/lib/world";
+import type { Resume } from "@/lib/content";
+
+const GameCanvas = dynamic(() => import("./game-canvas"), { ssr: false });
+
+/** 글자를 치는 자리(입력란)나 누를 수 있는 요소(링크·버튼)에 포커스가 있으면 살펴보기 키를 가로채지 않는다 */
+function isInteractiveTarget(t: EventTarget | null) {
+  if (!(t instanceof HTMLElement)) return false;
+  if (t.isContentEditable) return true;
+  return !!t.closest("a[href], button, input, textarea, select, [role='button']");
+}
+
+export function downloadPdf() {
+  const a = document.createElement("a");
+  a.href = "/resume.pdf";
+  a.download = "resume.pdf";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+export function WorldApp({ resume, world }: { resume: Resume; world: World }) {
+  const projectIds = useMemo(() => resume.projects.map((p) => p.id), [resume]);
+  const kinds = useMemo(() => Object.fromEntries(resume.projects.map((p) => [p.id, p.kind])) as Record<string, "work" | "side">, [resume]);
+  const [store] = useState<WorldStore>(() => createWorldStore(world, projectIds));
+  const [input] = useState(() => new InputState());
+  const [bus] = useState(() => new GameBus());
+  const worldRef = useRef<HTMLDivElement>(null);
+  const [zoneFont, setZoneFont] = useState("");
+  const [attempt, setAttempt] = useState(0);
+
+  const status = useWorld(store, (s) => s.status);
+  const player = useWorld(store, (s) => s.player);
+  const zoneId = useWorld(store, (s) => s.zoneId);
+  const dialog = useWorld(store, (s) => s.dialog);
+  const projectIndex = useWorld(store, (s) => s.projectIndex);
+  const seen = useWorld(store, (s) => s.seenProjects);
+  const aboutSeen = useWorld(store, (s) => s.aboutSeen);
+  const contactSeen = useWorld(store, (s) => s.contactSeen);
+  const reducedMotion = useWorld(store, (s) => s.reducedMotion);
+
+  const focusGame = useCallback(() => {
+    const root = worldRef.current;
+    if (!root) return;
+    const canvas = root.querySelector<HTMLCanvasElement>(".game-canvas canvas");
+    (canvas ?? root).focus({ preventScroll: true });
+  }, []);
+
+  const interact = useCallback(() => {
+    const s = store.getState();
+    if (s.dialog || s.status !== "ready" || !s.target) return;
+    const o = s.target;
+    switch (o.opens) {
+      case "about":
+      case "help":
+      case "contact":
+        s.openDialog(o.opens);
+        break;
+      case "project":
+        s.openDialog("project", Math.max(0, projectIds.indexOf(o.projectId ?? "")));
+        break;
+      case "pdf":
+        downloadPdf();
+        break;
+      case "resume":
+        window.location.assign("/resume");
+        break;
+    }
+  }, [store, projectIds]);
+
+  // 줄인 움직임(REQ-23)
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => store.getState().setReducedMotion(mq.matches);
+    apply();
+    mq.addEventListener?.("change", apply);
+    return () => mq.removeEventListener?.("change", apply);
+  }, [store]);
+
+  // 맵 위 구역 표지 글꼴(next/font가 만든 이름)
+  useEffect(() => {
+    const family = getComputedStyle(document.documentElement).getPropertyValue("--font-galmuri").trim();
+    setZoneFont(family || "monospace");
+  }, []);
+
+  // 대화상자가 열리면 이동 입력을 비운다(REQ-12)
+  useEffect(() => {
+    if (dialog) input.clear();
+  }, [dialog, input]);
+
+  // 키보드: 방향키·WASD 이동, E·Enter·Space 살펴보기, M 큰 지도, ? 도움말
+  useEffect(() => {
+    let swallowSpaceUp = false;
+    const onDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const s = store.getState();
+      const dir = keyToDir(e.key);
+      const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
+      if (typing) return;
+      if (s.dialog) {
+        // 열린 것과 같은 키는 닫기(큰 지도 M, 도움말 ?). 다른 대화상자는 열지 않는다(AC-44)
+        if ((e.key === "m" || e.key === "M") && s.dialog === "map") {
+          e.preventDefault();
+          s.closeDialog();
+        } else if (e.key === "?" && s.dialog === "help") {
+          e.preventDefault();
+          s.closeDialog();
+        }
+        return;
+      }
+      if (s.status !== "ready") return;
+      if (dir) {
+        e.preventDefault();
+        input.press(dir);
+        return;
+      }
+      if (e.repeat) return;
+      if (e.key === "e" || e.key === "E" || e.key === "Enter" || e.key === " ") {
+        if (isInteractiveTarget(e.target)) return;
+        e.preventDefault(); // Enter가 새로 포커스 받은 닫기 버튼을 누르지 않게
+        if (e.key === " ") swallowSpaceUp = true;
+        interact();
+      } else if (e.key === "m" || e.key === "M") {
+        e.preventDefault();
+        s.openDialog("map");
+      } else if (e.key === "?") {
+        e.preventDefault();
+        s.openDialog("help");
+      }
+    };
+    const onUp = (e: KeyboardEvent) => {
+      const dir = keyToDir(e.key);
+      if (dir) input.release(dir);
+      // Space는 keyup에서 버튼을 누르므로, 살펴보기에 쓴 Space는 여기서 막는다
+      if (e.key === " " && swallowSpaceUp) {
+        swallowSpaceUp = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    const onBlur = () => input.clear();
+    window.addEventListener("keydown", onDown);
+    window.addEventListener("keyup", onUp, true);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("keydown", onDown);
+      window.removeEventListener("keyup", onUp, true);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, [store, input, interact]);
+
+  const ctx: WorldContextValue = useMemo(() => ({ store, input, bus, world, resume, interact, focusGame }), [store, input, bus, world, resume, interact, focusGame]);
+  const close = () => store.getState().closeDialog();
+  const exitName = zoneName(world, world.zones[world.zones.length - 1]?.id ?? "");
+
+  return (
+    <WorldContext.Provider value={ctx}>
+      <div className={`world-root${reducedMotion ? " reduced-motion" : ""}`}>
+        <a className="skip-link" href="/resume">
+          텍스트 버전으로 보기
+        </a>
+        <div
+          ref={worldRef}
+          className="world"
+          data-testid="world"
+          data-state={status}
+          data-player-x={player.x}
+          data-player-y={player.y}
+          data-zone={zoneId}
+          data-dialog={dialog ?? "none"}
+          data-reduced-motion={reducedMotion ? "true" : "false"}
+          tabIndex={-1}
+          aria-label="포트폴리오 월드"
+        >
+          {status !== "error" && zoneFont ? <GameCanvas key={attempt} zoneFont={zoneFont} kinds={kinds} /> : null}
+          {status === "ready" ? (
+            <>
+              <Bubble />
+              <Hud />
+              <Minimap kinds={kinds} />
+              <TouchControls />
+            </>
+          ) : null}
+          {status === "loading" ? <LoadingScreen /> : null}
+          {status === "error" ? (
+            <ErrorScreen
+              onRetry={() => {
+                store.getState().setStatus("loading");
+                setAttempt((n) => n + 1);
+              }}
+            />
+          ) : null}
+        </div>
+        {dialog === "about" ? <AboutDialog resume={resume} world={world} onClose={close} returnFocus={focusGame} /> : null}
+        {dialog === "project" ? (
+          <ProjectDialog
+            projects={resume.projects}
+            index={projectIndex}
+            seen={seen}
+            world={world}
+            onShow={(i) => store.getState().showProject(i)}
+            onClose={close}
+            returnFocus={focusGame}
+          />
+        ) : null}
+        {dialog === "contact" ? <ContactDialog email={resume.profile.email} place={exitName} onClose={close} returnFocus={focusGame} /> : null}
+        {dialog === "map" ? (
+          <MapDialog
+            world={world}
+            projects={resume.projects}
+            seen={seen}
+            aboutSeen={aboutSeen}
+            contactSeen={contactSeen}
+            player={player}
+            zoneId={zoneId}
+            kinds={kinds}
+            onClose={close}
+            returnFocus={focusGame}
+          />
+        ) : null}
+        {dialog === "help" ? <HelpDialog onClose={close} returnFocus={focusGame} /> : null}
+      </div>
+    </WorldContext.Provider>
+  );
+}

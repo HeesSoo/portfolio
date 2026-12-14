@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>디자인 가이드</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Galmuri11';src:url(/_blob/575497809ed567d83858ab2e0c8bc3e5) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Galmuri11';src:url(/_blob/dd791cb07be09bcd086fb55e45f8062b) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(/_blob/474bd15529b06e00d4ef3325c52176e7) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(/_blob/d00706d9953ccaf936d853a8d767cc28) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(/_blob/ef9f751c21b98b4f06571a12903950aa) format('woff2');font-weight:700;font-display:swap}
+body{margin:0}
+a{color:#2F6BC7}a:hover{color:#1E2235}
+.tk{border-collapse:separate;border-spacing:0;overflow:clip}
+.tk th,.tk td{border-bottom:2px solid #1E2235}
+.tk tbody tr:last-child td,.tk tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 1240px; box-sizing: border-box; padding: 48px 56px; background: #FFF6E5; color: #1E2235; font-family: Pretendard, sans-serif; display: flex; flex-direction: column; gap: 32px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="font-family: Galmuri11, monospace; font-size: 11px; line-height: 16px; color: #5C6070">PORTFOLIO WORLD · 디자인 가이드 v0.2 (1차 검토 반영)</div>
+      <h1 style="margin: 0; font-family: Galmuri11, monospace; font-weight: 400; font-size: 44px; line-height: 55px">포트폴리오 월드 디자인 가이드</h1>
+      <p style="margin: 0; font-size: 18px; line-height: 1.7">아늑한 픽셀 마을을 걸으며 내 정보 → 회사별 전시관 → Contact 순서로 둘러보는 2D 탑다운 포트폴리오</p>
+    </div>
+    <div style="font-size: 14px; line-height: 1.5; color: #5C6070; text-align: right">모서리 0 · 테두리 4/3/2px 잉크<br>그림자는 흐림 없이 오프셋만<br>끊는 폭 768px</div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-family: Galmuri11, monospace; font-weight: 400; font-size: 22px; line-height: 33px">색 토큰</h2>
+      <table class="tk" style="width: 100%; background: #FFFFFF; border: 4px solid #1E2235; font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums">
+        <thead>
+          <tr style="background: #1E2235; color: #FFF6E5">
+            <th scope="col" style="width: 40%; text-align: left; padding: 6px 10px; font-weight: 700">이름 · 값</th>
+            <th scope="col" style="width: 38%; text-align: left; padding: 6px 10px; font-weight: 700">쓰는 곳</th>
+            <th scope="col" style="width: 22%; text-align: right; padding: 6px 10px; font-weight: 700">대비</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row" style="text-align: left; padding: 5px 10px; font-weight: 500"><div style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; background: #1E2235"></span>--color-ink #1E2235</div></th><td style="padding: 5px 10px">글자·테두리·머리 바탕</td><td style="padding: 5px 10px; text-align: right">크림 위 14.65</td></tr>
+          <tr><th scope="row" style="text-align: left; padding: 5px 10px; font-weight: 500"><div style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; background: #FFF6E5; box-shadow: inset 0 0 0 2px #1E2235"></span>--color-cream #FFF6E5</div></th><td style="padding: 5px 10px">팝업·페이지·라벨 바탕</td><td style="padding: 5px 10px; text-align: right">잉크 위 14.65</td></tr>
+          <tr><th scope="row" style="text-align: left; padding: 5px 10px; font-weight: 500"><div style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; background: #FFFFFF; box-shadow: inset 0 0 0 2px #1E2235"></span>--color-paper #FFFFFF</div></th><td style="padding: 5px 10px">카드·칩·행 바탕</td><td style="padding: 5px 10px; text-align: right">잉크 15.73</td></tr>
+          <tr><th scope="row" style="text-align: left; padding: 5px 10px; font-weight: 500"><div style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; background: #F08A3C"></span>--color-sunset #F08A3C</div></th><td style="padding: 5px 10px">주 버튼 바탕(잉크 글자)</td><td style="padding: 5px 10px; text-align: right">잉크 6.29</td></tr>
+          <tr><th scope="row" style="text-align: left; padding: 5px 10px; font-weight: 500"><div style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; background: #2F6BC7"></span>--color-sky #2F6BC7</div></th><td style="padding: 5px 10px">링크·말풍선·포커스</td><td style="padding: 5px 10px; text-align: right">흰 글자 5.19</td></tr>
+          <tr><th scope="row" style="text-align: left; padding: 5px 10px; font-weight: 500"><div style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; background: #6BAA4F"></span>--color-grass #6BAA4F</div></th><td style="padding: 5px 10px">완료·복사됨(잉크 글자)</td><td style="padding: 5px 10px; text-align: right">잉크 5.61</td></tr>
+          <tr><th scope="row" style="text-align: left; padding: 5px 10px; font-weight: 500"><div style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; background: #5C6070"></span>--color-muted #5C6070</div></th><td style="padding: 5px 10px">보조 글자</td><td style="padding: 5px 10px; text-align: right">크림 위 5.82</td></tr>
+          <tr><th scope="row" style="text-align: left; padding: 5px 10px; font-weight: 500"><div style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; background: #E8DCC4"></span>--color-frame #E8DCC4</div></th><td style="padding: 5px 10px">캐릭터 액자 바탕</td><td style="padding: 5px 10px; text-align: right">보조 글자 4.60</td></tr>
+          <tr><th scope="row" style="text-align: left; padding: 5px 10px; font-weight: 500"><div style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; background: #A9A9B3"></span>--color-disabled #A9A9B3</div></th><td style="padding: 5px 10px">비활성 테두리만</td><td style="padding: 5px 10px; text-align: right">글자에 안 씀</td></tr>
+          <tr><th scope="row" style="text-align: left; padding: 5px 10px; font-weight: 500"><div style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; background: rgba(30,34,53,.62)"></span>--color-scrim</div></th><td style="padding: 5px 10px">잉크 .62 (모바일 .6)</td><td style="padding: 5px 10px; text-align: right">글자는 라벨 위</td></tr>
+        </tbody>
+      </table>
+      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #5C6070">금지: 노을·팔레트 밖 색 위 크림/흰 글자, 덮개 위 맨 글자.</p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-family: Galmuri11, monospace; font-weight: 400; font-size: 22px; line-height: 33px">글꼴 토큰</h2>
+      <div style="background: #FFFFFF; border: 4px solid #1E2235; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px">
+        <div style="font-size: 12px; line-height: 1.5; color: #5C6070">Galmuri11 (11px 격자) · 11·22·33·44px만 · 줄 높이 ×1.5 (44px은 ×1.25)</div>
+        <div style="display: flex; align-items: baseline; gap: 16px"><span style="width: 96px; flex-shrink: 0; font-size: 14px; color: #5C6070; font-variant-numeric: tabular-nums">pixel-xl 44</span><span style="font-family: Galmuri11, monospace; font-size: 44px; line-height: 55px">페이지 제목</span></div>
+        <div style="display: flex; align-items: baseline; gap: 16px"><span style="width: 96px; flex-shrink: 0; font-size: 14px; color: #5C6070; font-variant-numeric: tabular-nums">pixel-l 33</span><span style="font-family: Galmuri11, monospace; font-size: 33px; line-height: 44px">팝업 제목 · 성과 숫자</span></div>
+        <div style="display: flex; align-items: baseline; gap: 16px"><span style="width: 96px; flex-shrink: 0; font-size: 14px; color: #5C6070; font-variant-numeric: tabular-nums">pixel-m 22</span><span style="font-family: Galmuri11, monospace; font-size: 22px; line-height: 33px">구역 이름 · 팝업 머리</span></div>
+        <div style="display: flex; align-items: baseline; gap: 16px"><span style="width: 96px; flex-shrink: 0; font-size: 14px; color: #5C6070; font-variant-numeric: tabular-nums">pixel-s 11</span><span style="font-family: Galmuri11, monospace; font-size: 11px; line-height: 16px">번호 패 · 키 · MAP · YOU</span></div>
+        <div style="height: 0; border-top: 2px dashed #1E2235"></div>
+        <div style="font-size: 12px; line-height: 1.5; color: #5C6070">Pretendard · 본문 400, 강조 500·700</div>
+        <div style="display: flex; align-items: baseline; gap: 16px"><span style="width: 96px; flex-shrink: 0; font-size: 14px; color: #5C6070; font-variant-numeric: tabular-nums">lead 18/1.7</span><span style="font-size: 18px; line-height: 1.7">소개 첫 문단, 텍스트 버전 머리글</span></div>
+        <div style="display: flex; align-items: baseline; gap: 16px"><span style="width: 96px; flex-shrink: 0; font-size: 14px; color: #5C6070; font-variant-numeric: tabular-nums">body 16/1.7</span><span style="font-size: 16px; line-height: 1.7">본문, 담당 업무, 버튼 글자(700)</span></div>
+        <div style="display: flex; align-items: baseline; gap: 16px"><span style="width: 96px; flex-shrink: 0; font-size: 14px; color: #5C6070; font-variant-numeric: tabular-nums">meta 14/1.5</span><span style="font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums">2024.12 – 2025.10 · 기술 칩 · 날짜</span></div>
+        <div style="display: flex; align-items: baseline; gap: 16px"><span style="width: 96px; flex-shrink: 0; font-size: 14px; color: #5C6070; font-variant-numeric: tabular-nums">caption 12/1.5</span><span style="font-size: 12px; line-height: 1.5">맵 라벨, 모바일 안내 (가장 작은 글자)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-family: Galmuri11, monospace; font-weight: 400; font-size: 22px; line-height: 33px">간격 · 테두리 · 그림자</h2>
+      <div style="display: flex; align-items: flex-end; gap: 10px" aria-hidden="true">
+        <div style="width: 4px; height: 4px; background: #2F6BC7"></div><div style="width: 8px; height: 8px; background: #2F6BC7"></div><div style="width: 12px; height: 12px; background: #2F6BC7"></div><div style="width: 16px; height: 16px; background: #2F6BC7"></div><div style="width: 24px; height: 24px; background: #2F6BC7"></div><div style="width: 32px; height: 32px; background: #2F6BC7"></div><div style="width: 48px; height: 48px; background: #2F6BC7"></div>
+      </div>
+      <div style="font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums">space 4 · 8 · 12 · 16 · 24 · 32 · 48</div>
+      <div style="display: flex; gap: 16px; align-items: flex-start">
+        <div style="width: 72px; height: 48px; background: #FFFFFF; border: 4px solid #1E2235; box-shadow: 8px 8px 0 #1E2235"></div>
+        <div style="width: 72px; height: 48px; background: #FFFFFF; border: 3px solid #1E2235; box-shadow: 4px 4px 0 #1E2235"></div>
+        <div style="width: 72px; height: 48px; background: #FFFFFF; border: 2px solid #1E2235"></div>
+      </div>
+      <div style="font-size: 14px; line-height: 1.5">팝업 4px + 8px 그림자 · 버튼 3px + 4px · 칩 2px</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-family: Galmuri11, monospace; font-weight: 400; font-size: 22px; line-height: 33px">버튼 · 포커스</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 14px 12px; align-items: center">
+        <button style="height: 44px; padding: 0 16px; background: #F08A3C; color: #1E2235; border: 3px solid #1E2235; box-shadow: 4px 4px 0 #1E2235; font-family: inherit; font-weight: 700; font-size: 16px; cursor: pointer">주 버튼</button>
+        <button style="height: 44px; padding: 0 16px; background: #FFF6E5; color: #1E2235; border: 3px solid #1E2235; box-shadow: 4px 4px 0 #1E2235; font-family: inherit; font-weight: 700; font-size: 16px; cursor: pointer">보조 버튼</button>
+        <button disabled style="height: 44px; padding: 0 16px; background: #FFF6E5; color: #5C6070; border: 3px solid #A9A9B3; font-family: inherit; font-weight: 700; font-size: 16px">비활성</button>
+        <button style="height: 44px; padding: 0 16px; background: #F08A3C; color: #1E2235; border: 3px solid #1E2235; box-shadow: 4px 4px 0 #1E2235; outline: 3px solid #2F6BC7; outline-offset: 2px; font-family: inherit; font-weight: 700; font-size: 16px; cursor: pointer">포커스</button>
+        <button style="height: 44px; padding: 0 16px; background: #F08A3C; color: #1E2235; border: 3px solid #1E2235; box-shadow: 2px 2px 0 #1E2235; transform: translate(2px, 2px); font-family: inherit; font-weight: 700; font-size: 16px; cursor: pointer">누름</button>
+      </div>
+      <div style="font-size: 14px; line-height: 1.5">높이 44px 이상 · 포커스 outline 3px #2F6BC7, offset 2px · 누르면 2px 밀리고 그림자 2px</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-family: Galmuri11, monospace; font-weight: 400; font-size: 22px; line-height: 33px">칩 · HUD · 말풍선</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <span style="background: #FFFFFF; border: 2px solid #1E2235; padding: 2px 8px; font-size: 14px; line-height: 1.5; font-weight: 500">Next.js</span>
+        <span style="background: #6BAA4F; border: 2px solid #1E2235; padding: 2px 8px; font-size: 14px; line-height: 1.5; font-weight: 700">내 정보 ✓</span>
+        <span style="background: #FFF6E5; border: 2px solid #1E2235; padding: 2px 8px; font-size: 14px; line-height: 1.5; font-weight: 700; font-variant-numeric: tabular-nums">프로젝트 4/10</span>
+        <span style="background: #FFF6E5; border: 2px dashed #1E2235; padding: 2px 8px; font-size: 14px; line-height: 1.5; font-weight: 700; color: #5C6070">Contact</span>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: flex-start">
+        <div style="background: #2F6BC7; color: #FFFFFF; border: 3px solid #1E2235; padding: 6px 12px; font-weight: 700; font-size: 16px; line-height: 1.5; display: flex; align-items: center; gap: 8px; white-space: nowrap">
+          <span style="font-family: Galmuri11, monospace; font-size: 11px; line-height: 16px; background: #FFFFFF; color: #1E2235; border: 2px solid #1E2235; padding: 1px 6px">E</span>넥센타이어 살펴보기
+        </div>
+        <div style="margin-left: 24px; width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 8px solid #1E2235"></div>
+      </div>
+      <div style="font-size: 14px; line-height: 1.5">칩 = 흰 바탕 · 완료 = 잔디 · 남은 것 = 점선 · 말풍선 = 하늘 + 흰 글자</div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px; border-top: 2px dashed #1E2235; padding-top: 20px">
+    <h2 style="margin: 0; font-family: Galmuri11, monospace; font-weight: 400; font-size: 22px; line-height: 33px">코드로 그린 픽셀 타일 (16px, 화면 ×2 정수배)</h2>
+    <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 12px; line-height: 1.5">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 32px; height: 32px; background: #6BAA4F; box-shadow: inset 16px 16px 0 #66A34A"></div>잔디</div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 32px; height: 32px; background: #E2C48A; box-shadow: inset 16px 16px 0 #DDBD80"></div>흙길</div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 32px; height: 32px; background: #3B6E31"></div>덤불</div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 32px; height: 32px; background: #7A4E33"></div>벽</div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 32px; height: 32px; background: #D9A66B; box-shadow: inset 16px 16px 0 #D2A063"></div>광장</div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 32px; height: 32px; background: #CFC8BA; box-shadow: inset 16px 16px 0 #C7C0B1"></div>디케이비엠시관</div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 32px; height: 32px; background: #BFDCEB; box-shadow: inset 16px 16px 0 #B5D4E4"></div>인베스티관</div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 32px; height: 32px; background: #E9D5C8; box-shadow: inset 16px 16px 0 #E2CCBE"></div>메가존클라우드관</div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 32px; height: 32px; background: #8CC46B; box-shadow: inset 16px 16px 0 #84BC63"></div>정원</div>
+      <svg width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img" aria-label="전시대"><rect x="2" y="1" width="12" height="9" fill="#1E2235"/><rect x="3" y="2" width="10" height="7" fill="#2F6BC7"/><rect x="4" y="3" width="4" height="1" fill="#FFF6E5"/><rect x="7" y="10" width="2" height="2" fill="#1E2235"/><rect x="2" y="12" width="12" height="4" fill="#7A4E33"/><rect x="2" y="12" width="12" height="1" fill="#9C6A47"/></svg>
+      <svg width="24" height="32" viewBox="0 0 12 16" shape-rendering="crispEdges" role="img" aria-label="플레이어"><rect x="3" y="0" width="6" height="2" fill="#3A2A20"/><rect x="3" y="2" width="6" height="5" fill="#F2C9A0"/><rect x="4" y="4" width="1" height="1" fill="#1E2235"/><rect x="7" y="4" width="1" height="1" fill="#1E2235"/><rect x="2" y="7" width="8" height="6" fill="#2F6BC7"/><rect x="3" y="13" width="2" height="3" fill="#1E2235"/><rect x="7" y="13" width="2" height="3" fill="#1E2235"/></svg>
+      <svg width="24" height="32" viewBox="0 0 12 16" shape-rendering="crispEdges" role="img" aria-label="나를 닮은 NPC"><rect x="3" y="0" width="6" height="2" fill="#3A2A20"/><rect x="2" y="1" width="1" height="5" fill="#3A2A20"/><rect x="9" y="1" width="1" height="5" fill="#3A2A20"/><rect x="3" y="2" width="6" height="5" fill="#F2C9A0"/><rect x="4" y="4" width="1" height="1" fill="#1E2235"/><rect x="7" y="4" width="1" height="1" fill="#1E2235"/><rect x="2" y="7" width="8" height="6" fill="#F08A3C"/><rect x="3" y="13" width="2" height="3" fill="#1E2235"/><rect x="7" y="13" width="2" height="3" fill="#1E2235"/></svg>
+      <span style="font-size: 14px; line-height: 1.5; color: #5C6070">Kenney PNG는 나중에 같은 16px 규격으로 교체</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1240}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

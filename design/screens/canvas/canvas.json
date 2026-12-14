@@ -1,0 +1,17 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-13T18:55:06Z"},"title":"포트폴리오 월드 디자인 시안","launch":{"view":"canvas"},"pages":[],"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1280,"h":1240,"title":"디자인 가이드 (토큰·글꼴·컴포넌트)"},
+"MapOverview.dc.html":{"x":1360,"y":0,"w":2048,"h":1120,"title":"S-01 전체 맵 개요 (64×28)"},
+"GameHUD.dc.html":{"x":3488,"y":0,"w":1280,"h":720,"title":"S-01 게임 화면 + HUD"},
+"AboutPopup.dc.html":{"x":0,"y":1660,"w":1280,"h":720,"title":"S-02 내 정보 팝업"},
+"ProjectPopup.dc.html":{"x":1360,"y":1660,"w":1280,"h":720,"title":"S-03 프로젝트 상세 팝업 (08 한화비전)"},
+"ContactPopup.dc.html":{"x":2720,"y":1660,"w":1280,"h":720,"title":"S-04 Contact 팝업 (복사됨 상태)"},
+"ResumePage.dc.html":{"x":0,"y":2800,"w":1280,"h":6600,"title":"S-07 텍스트 버전 /resume","expand":"fill"},
+"Mobile.dc.html":{"x":1360,"y":2800,"w":390,"h":844,"title":"S-09 모바일 (가상 조이스틱)"},
+"MobileSheet.dc.html":{"x":1830,"y":2800,"w":390,"h":844,"title":"S-09 모바일 시트 (프로젝트 08)"},
+"States.dc.html":{"x":2300,"y":2800,"w":1280,"h":1860,"title":"상태 모음 (S-05 큰 지도 · S-06 도움말 · S-08 로딩·오류)"}
+},"order":["Main.dc.html","MapOverview.dc.html","GameHUD.dc.html","AboutPopup.dc.html","ProjectPopup.dc.html","ContactPopup.dc.html","ResumePage.dc.html","Mobile.dc.html","MobileSheet.dc.html","States.dc.html"],
+"notes":{
+"t1":{"x":0,"y":-300,"text":"결정 사항 · 맵 · 게임 화면","kind":"title1","maxW":4768},
+"t2":{"x":0,"y":1360,"text":"팝업 3종 (내 정보 → 프로젝트 → Contact)","kind":"title1","maxW":4000},
+"t3":{"x":0,"y":2500,"text":"텍스트 버전 · 모바일 · 상태 모음","kind":"title1","maxW":3580}
+},"designSystems":[]}

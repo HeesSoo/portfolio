@@ -1,0 +1,256 @@
+/* S-07 텍스트 버전·인쇄 (design/handoff/v0.1.md 8장) */
+@page {
+  size: A4;
+  margin: 16mm;
+}
+
+.sheet {
+  min-height: 100vh;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+.ink-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 24px;
+  background: var(--color-ink);
+  color: var(--color-cream);
+}
+.ink-bar-title {
+  font-family: var(--font-pixel);
+  font-size: 22px;
+  line-height: 33px;
+}
+.ink-bar-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ink-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 3px solid var(--color-cream);
+  color: var(--color-cream);
+  font-weight: 700;
+  text-decoration: none;
+}
+.ink-link--pdf {
+  background: var(--color-sunset);
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+.resume {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 48px 24px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+.resume h1 {
+  font-family: var(--font-pixel);
+  font-size: 44px;
+  line-height: 55px;
+  font-weight: 400;
+}
+.resume-sub {
+  margin-top: 8px;
+  font-size: 18px;
+}
+.resume section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.resume h2 {
+  padding-bottom: 8px;
+  border-bottom: 4px solid var(--color-ink);
+  font-family: var(--font-pixel);
+  font-size: 33px;
+  line-height: 44px;
+  font-weight: 400;
+}
+.muted {
+  color: var(--color-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.intro p:first-child {
+  font-size: 18px;
+}
+.careers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.career-line {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.career p {
+  font-size: 15px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 22px;
+  background: var(--color-paper);
+  border: 3px solid var(--color-ink);
+  box-shadow: 6px 6px 0 var(--color-ink);
+  break-inside: avoid;
+}
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.card-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+.card-no {
+  font-family: var(--font-pixel);
+  font-size: 22px;
+  line-height: 33px;
+  font-weight: 400;
+}
+.card-period,
+.card-who {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+.card-tasks {
+  list-style: disc;
+  padding-left: 22px;
+}
+.card-stack b {
+  margin-right: 8px;
+}
+.card-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 18px;
+  background: var(--color-ink);
+  color: var(--color-cream);
+}
+.card-metric-label {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--color-sunset);
+}
+.card-metric-value {
+  font-family: var(--font-pixel);
+  font-size: 22px;
+  line-height: 33px;
+  color: var(--color-sunset);
+}
+.card-metric p {
+  font-size: 14px;
+}
+.card-highlights {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 2px dashed var(--color-ink);
+}
+.card-h4 {
+  font-size: 16px;
+  font-weight: 700;
+}
+.card-highlight h5 {
+  margin: 0;
+  font-size: 16px;
+}
+.card-learned {
+  padding: 12px 16px;
+  background: var(--color-cream);
+  border: 2px solid var(--color-ink);
+}
+.skills {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.skill {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 12px;
+}
+.skill dt {
+  font-weight: 700;
+}
+.edu {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+@media (max-width: 480px) {
+  .ink-bar {
+    padding: 12px 16px;
+  }
+  .resume {
+    padding: 32px 16px 48px;
+  }
+  .resume h1 {
+    font-size: 33px;
+    line-height: 44px;
+  }
+  .resume h2 {
+    font-size: 22px;
+    line-height: 33px;
+  }
+  .card {
+    padding: 16px;
+    box-shadow: 4px 4px 0 var(--color-ink);
+  }
+  .skill {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .sheet {
+    background: #ffffff !important;
+    min-height: 0;
+  }
+  .resume {
+    max-width: none;
+    padding: 0;
+    gap: 24px;
+  }
+  .card {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  section h2 {
+    break-after: avoid;
+  }
+}

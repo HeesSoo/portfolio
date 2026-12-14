@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>프로젝트 상세 팝업</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Galmuri11';src:url(/_blob/575497809ed567d83858ab2e0c8bc3e5) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Galmuri11';src:url(/_blob/dd791cb07be09bcd086fb55e45f8062b) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(/_blob/474bd15529b06e00d4ef3325c52176e7) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(/_blob/d00706d9953ccaf936d853a8d767cc28) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(/_blob/ef9f751c21b98b4f06571a12903950aa) format('woff2');font-weight:700;font-display:swap}
+body{margin:0}
+a{color:#2F6BC7}a:hover{color:#1E2235}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 720px; overflow: hidden; background: #3B6E31; font-family: Pretendard, sans-serif; color: #1E2235">
+  <div style="position: absolute; left: 0; top: 0; transform: translate(-624px, -136px)">
+    <dc-import name="MapOverview" show-legend="{{ false }}" show-labels="{{ false }}" player-x="{{ px }}" player-y="{{ py }}" hint-size="2048px,896px"></dc-import>
+  </div>
+  <div style="position: absolute; inset: 0; background: rgba(30,34,53,.62)"></div>
+
+  <div role="dialog" aria-modal="true" aria-labelledby="project-title" style="position: absolute; left: 200px; top: 40px; width: 880px; height: 640px; box-sizing: border-box; background: #FFF6E5; border: 4px solid #1E2235; box-shadow: 8px 8px 0 #1E2235; display: flex; flex-direction: column">
+    <div style="flex-shrink: 0; height: 56px; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; background: #1E2235; color: #FFF6E5; padding: 0 6px 0 20px">
+      <div style="font-family: Galmuri11, monospace; font-size: 22px; line-height: 33px">③ 인베스티관 · 업무 프로젝트</div>
+      <button aria-label="닫기" style="width: 44px; height: 44px; background: transparent; border: 0; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFF6E5" stroke-width="3" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+
+    <div style="flex: 1; min-height: 0; display: flex">
+      <div style="width: 240px; flex-shrink: 0; box-sizing: border-box; padding: 24px; border-right: 2px dashed #1E2235; display: flex; flex-direction: column; gap: 12px; overflow-y: auto">
+        <div style="font-family: Galmuri11, monospace; font-size: 33px; line-height: 44px">08 / 10</div>
+        <div style="font-size: 14px; line-height: 1.5; color: #5C6070; font-variant-numeric: tabular-nums">2024.12 – 2025.10</div>
+        <div style="font-size: 16px; line-height: 1.5; font-weight: 700">인베스티 · 풀스택 개발자</div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="font-size: 12px; line-height: 1.5; color: #5C6070">기술 스택</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{ tech }}" as="t" hint-placeholder-count="11">
+              <span style="background: #FFFFFF; border: 2px solid #1E2235; padding: 1px 8px; font-size: 14px; line-height: 1.5; font-weight: 500">{{ t }}</span>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div style="flex: 1; min-width: 0; overflow-y: auto; box-sizing: border-box; padding: 24px 28px; display: flex; flex-direction: column; gap: 20px">
+        <h2 id="project-title" style="margin: 0; font-family: Galmuri11, monospace; font-weight: 400; font-size: 33px; line-height: 44px">한화비전 | 웹사이트 재구축 및 데이터 이관</h2>
+
+        <section style="display: flex; flex-direction: column; gap: 8px">
+          <h3 style="margin: 0; font-family: Galmuri11, monospace; font-weight: 400; font-size: 22px; line-height: 33px">담당 업무</h3>
+          <ul style="margin: 0; padding-left: 20px; font-size: 16px; line-height: 1.7">
+            <li>Next.js 기반 대시보드 및 차트 개발</li>
+            <li>NestJS와 Salesforce 연동 및 주문·예약·게시판 등록·조회·수정·삭제 API 개발</li>
+            <li>레거시 시스템의 원천 데이터와 Salesforce 데이터 일부 이관</li>
+            <li>시스템 간 연동 배치 작업 이관, 데이터 분할 적재 및 실시간 데이터 사전 조회 구현</li>
+            <li>Docker와 Nginx를 활용한 무중단 배포 및 사이트 개편 안내 메일 발송</li>
+          </ul>
+        </section>
+
+        <div style="background: #1E2235; color: #FFF6E5; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px; box-shadow: 6px 6px 0 #F08A3C">
+          <div style="font-family: Galmuri11, monospace; font-size: 11px; line-height: 16px; color: #F08A3C">성과 · 데이터 로딩 시간</div>
+          <div style="font-family: Galmuri11, monospace; font-size: 33px; line-height: 44px; color: #F08A3C">약 12초 → 3~5초</div>
+          <div style="font-size: 14px; line-height: 1.5">데이터 로딩 시간을 약 12초에서 3~5초로 단축했습니다. 기존 서버 사양에서 데이터 이관과 API 운영을 병행했습니다.</div>
+        </div>
+
+        <section style="display: flex; flex-direction: column; gap: 10px">
+          <h3 style="margin: 0; font-family: Galmuri11, monospace; font-weight: 400; font-size: 22px; line-height: 33px">문제 해결</h3>
+          <div style="background: #FFFFFF; border: 2px solid #1E2235; padding: 12px 16px; display: flex; flex-direction: column; gap: 4px">
+            <div style="font-size: 16px; line-height: 1.5; font-weight: 700">데이터 조회</div>
+            <p style="margin: 0; font-size: 16px; line-height: 1.7">화면을 열 때 Salesforce에서 대량의 데이터를 조회하느라 로딩이 지연됐습니다. 주기적으로 갱신해도 되는 데이터는 배치로 나눠 미리 적재하고, 실시간 값이 필요한 항목은 서버에서 미리 조회해 클라이언트에 전달했습니다.</p>
+          </div>
+          <div style="background: #FFFFFF; border: 2px solid #1E2235; padding: 12px 16px; display: flex; flex-direction: column; gap: 4px">
+            <div style="font-size: 16px; line-height: 1.5; font-weight: 700">무중단 배포</div>
+            <p style="margin: 0; font-size: 16px; line-height: 1.7">국내외 사용자가 배포 중에도 사이트를 이용할 수 있도록 기존 서비스를 유지한 채 새 프론트엔드와 백엔드 컨테이너를 실행했습니다. 정상 동작을 확인한 뒤 Nginx에서 요청을 새 버전으로 전환해 서비스 중단 없이 긴급 수정도 반영했습니다.</p>
+          </div>
+          <div style="background: #FFFFFF; border: 2px solid #1E2235; padding: 12px 16px; display: flex; flex-direction: column; gap: 4px">
+            <div style="font-size: 16px; line-height: 1.5; font-weight: 700">메일 발송</div>
+            <p style="margin: 0; font-size: 16px; line-height: 1.7">개편 안내 메일 수만 건을 한 번에 발송하면 메일 서버에 부하가 집중될 수 있었습니다. 1,000건씩 순차 발송해 서버 중단 없이 안내를 마쳤습니다.</p>
+          </div>
+        </section>
+
+        <section style="display: flex; flex-direction: column; gap: 8px">
+          <h3 style="margin: 0; font-family: Galmuri11, monospace; font-weight: 400; font-size: 22px; line-height: 33px">배운 점</h3>
+          <p style="margin: 0; font-size: 16px; line-height: 1.7">화면에 필요한 데이터마다 허용되는 갱신 지연 시간을 따져 실시간 조회 범위를 정했습니다. 배치와 배포를 계획할 때는 작업이 겹치는 시점의 서버 부하까지 고려해야 한다는 점을 배웠습니다.</p>
+        </section>
+      </div>
+    </div>
+
+    <div style="flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 28px 18px; border-top: 2px dashed #1E2235">
+      <button aria-label="이전 프로젝트: 07 오늘의집" style="height: 44px; padding: 0 16px; background: #FFF6E5; border: 3px solid #1E2235; box-shadow: 4px 4px 0 #1E2235; font-family: inherit; font-weight: 700; font-size: 16px; color: #1E2235; cursor: pointer">← 07 오늘의집</button>
+      <div style="display: flex; gap: 6px" aria-hidden="true">
+        <sc-for list="{{ dots }}" as="d" hint-placeholder-count="10">
+          <span style="width: 12px; height: 12px; background: {{ d.bg }}; border: 2px solid #1E2235"></span>
+        </sc-for>
+      </div>
+      <button aria-label="다음 프로젝트: 09 필립모리스" style="height: 44px; padding: 0 16px; background: #F08A3C; border: 3px solid #1E2235; box-shadow: 4px 4px 0 #1E2235; font-family: inherit; font-weight: 700; font-size: 16px; color: #1E2235; cursor: pointer">09 필립모리스 →</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+const dots = [];
+for (let i = 1; i <= 10; i++) dots.push({ bg: i === 8 ? '#2F6BC7' : (i < 8 ? '#6BAA4F' : '#FFF6E5') });
+return {
+  px: 39, py: 15,
+  tech: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Zod', 'Zustand', 'NestJS', 'PostgreSQL', 'jsforce', 'Docker', 'Nginx', 'AWS'],
+  dots
+};
+}
+}
+</script>
+</body>
+</html>

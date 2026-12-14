@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>전체 맵 개요</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Galmuri11';src:url(/_blob/575497809ed567d83858ab2e0c8bc3e5) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Galmuri11';src:url(/_blob/dd791cb07be09bcd086fb55e45f8062b) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(/_blob/474bd15529b06e00d4ef3325c52176e7) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(/_blob/d00706d9953ccaf936d853a8d767cc28) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(/_blob/ef9f751c21b98b4f06571a12903950aa) format('woff2');font-weight:700;font-display:swap}
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 2048px; height: {{ rootH }}px; overflow: hidden; background: #3B6E31; font-family: Pretendard, sans-serif; color: #1E2235">
+  <div style="position: absolute; left: 0; top: 0; width: 2048px; height: 896px; display: grid; grid-template-columns: repeat(64, 32px); grid-auto-rows: 32px" aria-hidden="true">
+    <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="64">
+      <div style="background: {{ t.bg }}"></div>
+    </sc-for>
+  </div>
+
+  <sc-for list="{{ trees }}" as="tr" hint-placeholder-count="12">
+    <svg style="position: absolute; left: {{ tr.x }}px; top: {{ tr.y }}px" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="1" width="8" height="2" fill="#2E5A26"/><rect x="2" y="3" width="12" height="7" fill="#2E5A26"/><rect x="4" y="3" width="5" height="3" fill="#4E8A3A"/><rect x="3" y="10" width="10" height="1" fill="#24481E"/><rect x="7" y="11" width="2" height="5" fill="#7A4E33"/></svg>
+  </sc-for>
+
+  <sc-for list="{{ flowers }}" as="fl" hint-placeholder-count="8">
+    <svg style="position: absolute; left: {{ fl.x }}px; top: {{ fl.y }}px" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="4" width="2" height="2" fill="#F2B5C4"/><rect x="10" y="9" width="2" height="2" fill="#FFF6E5"/><rect x="6" y="11" width="2" height="2" fill="#F08A3C"/><rect x="4" y="6" width="1" height="2" fill="#3B6E31"/><rect x="10" y="11" width="1" height="2" fill="#3B6E31"/></svg>
+  </sc-for>
+  <sc-for list="{{ zones }}" as="z" hint-placeholder-count="5">
+    <div style="position: absolute; left: {{ z.x }}px; top: {{ z.y }}px; background: #1E2235; color: #FFF6E5; font-family: Galmuri11, monospace; font-size: 22px; line-height: 33px; padding: 4px 12px; white-space: nowrap; box-shadow: 4px 4px 0 #24481E">{{ z.name }}</div>
+  </sc-for>
+  <svg style="position: absolute; left: 128px; top: 416px" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="12" height="2" fill="#FFF6E5"/><rect x="2" y="12" width="12" height="2" fill="#FFF6E5"/><rect x="2" y="4" width="2" height="8" fill="#FFF6E5"/><rect x="12" y="4" width="2" height="8" fill="#FFF6E5"/><rect x="6" y="6" width="4" height="4" fill="#2F6BC7"/></svg>
+  <svg style="position: absolute; left: 96px; top: 320px" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="14" height="9" fill="#1E2235"/><rect x="2" y="2" width="12" height="7" fill="#E2C48A"/><rect x="4" y="4" width="8" height="1" fill="#1E2235"/><rect x="4" y="6" width="6" height="1" fill="#1E2235"/><rect x="7" y="10" width="2" height="6" fill="#7A4E33"/></svg>
+  <svg style="position: absolute; left: 96px; top: 544px" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="12" height="12" fill="#1E2235"/><rect x="3" y="2" width="10" height="10" fill="#FFF6E5"/><rect x="5" y="4" width="6" height="1" fill="#1E2235"/><rect x="5" y="6" width="6" height="1" fill="#1E2235"/><rect x="5" y="8" width="4" height="1" fill="#1E2235"/><rect x="6" y="13" width="4" height="3" fill="#7A4E33"/></svg>
+  <svg style="position: absolute; left: 196px; top: 352px" width="24" height="32" viewBox="0 0 12 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="6" height="2" fill="#3A2A20"/><rect x="2" y="1" width="1" height="5" fill="#3A2A20"/><rect x="9" y="1" width="1" height="5" fill="#3A2A20"/><rect x="3" y="2" width="6" height="5" fill="#F2C9A0"/><rect x="4" y="4" width="1" height="1" fill="#1E2235"/><rect x="7" y="4" width="1" height="1" fill="#1E2235"/><rect x="2" y="7" width="8" height="6" fill="#F08A3C"/><rect x="3" y="13" width="2" height="3" fill="#1E2235"/><rect x="7" y="13" width="2" height="3" fill="#1E2235"/></svg>
+  <svg style="position: absolute; left: 1760px; top: 320px" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="12" height="8" fill="#1E2235"/><rect x="3" y="3" width="10" height="6" fill="#F08A3C"/><rect x="5" y="5" width="6" height="1" fill="#1E2235"/><rect x="7" y="10" width="2" height="6" fill="#7A4E33"/></svg>
+  <svg style="position: absolute; left: 1760px; top: 544px" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="14" height="11" fill="#1E2235"/><rect x="2" y="2" width="12" height="9" fill="#FFF6E5"/><rect x="4" y="4" width="5" height="1" fill="#1E2235"/><rect x="4" y="6" width="8" height="1" fill="#1E2235"/><rect x="4" y="8" width="8" height="1" fill="#1E2235"/><rect x="3" y="12" width="2" height="4" fill="#7A4E33"/><rect x="11" y="12" width="2" height="4" fill="#7A4E33"/></svg>
+  <svg style="position: absolute; left: 1856px; top: 544px" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="10" height="16" fill="#7A4E33"/><rect x="4" y="1" width="8" height="15" fill="#2F6BC7"/><rect x="5" y="2" width="6" height="5" fill="#BFDCEB"/><rect x="10" y="9" width="1" height="2" fill="#FFF6E5"/></svg>
+  <sc-for list="{{ stations }}" as="s" hint-placeholder-count="10">
+    <svg style="position: absolute; left: {{ s.left }}px; top: {{ s.top }}px" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="12" height="9" fill="#1E2235"/><rect x="3" y="2" width="10" height="7" fill="{{ s.screen }}"/><rect x="4" y="3" width="4" height="1" fill="#FFF6E5"/><rect x="7" y="10" width="2" height="2" fill="#1E2235"/><rect x="2" y="12" width="12" height="4" fill="#7A4E33"/><rect x="2" y="12" width="12" height="1" fill="#9C6A47"/></svg>
+  </sc-for>
+  <svg style="position: absolute; left: 1264px; top: 528px" width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="4" height="10" fill="#1E2235"/><rect x="0" y="3" width="10" height="4" fill="#1E2235"/><rect x="1" y="1" width="8" height="8" fill="#1E2235"/><rect x="4" y="1" width="2" height="8" fill="#F08A3C"/><rect x="1" y="4" width="8" height="2" fill="#F08A3C"/><rect x="2" y="2" width="6" height="6" fill="#F08A3C"/></svg>
+
+  <sc-if value="{{ showLabels }}" hint-placeholder-val="{{ true }}">
+    <sc-for list="{{ stations }}" as="s" hint-placeholder-count="10">
+      <div style="position: absolute; left: {{ s.labelLeft }}px; top: {{ s.labelTop }}; bottom: {{ s.labelBottom }}; width: 176px; display: flex; flex-direction: column; align-items: center; gap: 2px">
+        <div style="display: flex; align-items: flex-start; gap: 4px; max-width: 176px">
+          <span style="flex-shrink: 0; background: #1E2235; color: #FFF6E5; font-family: Galmuri11, monospace; font-size: 11px; line-height: 18px; padding: 0 4px">{{ s.no }}</span>
+          <span style="background: #FFF6E5; border: 2px solid #1E2235; font-size: 12px; line-height: 16px; font-weight: 700; padding: 0 4px; text-align: center">{{ s.name }}</span>
+        </div>
+        <sc-if value="{{ s.mark }}" hint-placeholder-val="{{ false }}">
+          <span style="background: #F08A3C; border: 2px solid #1E2235; color: #1E2235; font-size: 12px; line-height: 16px; font-weight: 700; padding: 0 4px">성과</span>
+        </sc-if>
+      </div>
+    </sc-for>
+    <sc-for list="{{ things }}" as="o" hint-placeholder-count="7">
+      <div style="position: absolute; left: {{ o.left }}px; top: {{ o.top }}px; width: 120px; display: flex; justify-content: center">
+        <span style="background: #FFF6E5; border: 2px solid #1E2235; font-size: 12px; line-height: 16px; font-weight: 700; padding: 0 4px; white-space: nowrap">{{ o.label }}</span>
+      </div>
+    </sc-for>
+    <div style="position: absolute; left: {{ playerLabelLeft }}px; top: {{ playerLabelTop }}px; width: 48px; display: flex; justify-content: center">
+      <span style="font-family: Galmuri11, monospace; font-size: 11px; line-height: 16px; background: #2F6BC7; color: #FFFFFF; padding: 0 4px">YOU</span>
+    </div>
+  </sc-if>
+  <svg style="position: absolute; left: {{ playerLeft }}px; top: {{ playerTop }}px" width="24" height="32" viewBox="0 0 12 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="6" height="2" fill="#3A2A20"/><rect x="3" y="2" width="6" height="5" fill="#F2C9A0"/><rect x="4" y="4" width="1" height="1" fill="#1E2235"/><rect x="7" y="4" width="1" height="1" fill="#1E2235"/><rect x="2" y="7" width="8" height="6" fill="#2F6BC7"/><rect x="3" y="13" width="2" height="3" fill="#1E2235"/><rect x="7" y="13" width="2" height="3" fill="#1E2235"/></svg>
+
+  <sc-if value="{{ showLegend }}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; top: 896px; width: 2048px; height: 224px; box-sizing: border-box; background: #FFF6E5; border-top: 4px solid #1E2235; padding: 24px 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="font-family: Galmuri11, monospace; font-size: 22px; line-height: 33px">맵 64×28 타일 · 타일 16px ×2 = 32px</div>
+        <div style="font-size: 16px; line-height: 1.7">가운데 길(y=13~14)을 왼쪽에서 오른쪽으로 걸으면 시간순이에요. 전시대는 길 위(y=10)와 아래(y=17)에 번갈아 놓여요.</div>
+        <div style="font-size: 14px; line-height: 1.5; color: #5C6070; font-variant-numeric: tabular-nums">시작 (4,13) · 미니맵 256×112 (맵 ×1/8)</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums">
+        <div><b>① 입구</b> x1~10 · NPC(6,11) 안내판(3,10) 이력 액자(3,17)</div>
+        <div><b>② 디케이비엠시관</b> x12~32 · 01~06</div>
+        <div><b>③ 인베스티관</b> x34~42 · 07, 08(성과 표식)</div>
+        <div><b>④ 메가존클라우드관</b> x44~49 · 09 / 사이드 정원 y18~23 · Reviewer(46,20)</div>
+        <div><b>⑤ 출구</b> x52~62 · 우체통(55,10) PDF 게시판(55,17) 텍스트 버전 문(58,17)</div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; font-size: 14px; line-height: 1.5; align-content: start">
+        <sc-for list="{{ legend }}" as="l" hint-placeholder-count="10">
+          <div style="display: flex; align-items: center; gap: 8px"><span style="width: 20px; height: 20px; flex-shrink: 0; background: {{ l.c }}; border: 2px solid #1E2235"></span>{{ l.n }}</div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"showLegend":{"editor":"boolean","default":true},"showLabels":{"editor":"boolean","default":true},"playerX":{"editor":"int","default":4,"min":1,"max":62},"playerY":{"editor":"int","default":13,"min":1,"max":26},"$preview":{"width":2048,"height":1120}}'>
+class Component extends DCLogic {
+renderVals() {
+const W = 64, H = 28, T = 32;
+// [x0,y0,x1,y1, floorA, floorB, carpet, edge]
+const halls = [
+  [1,7,10,20,'#D9A66B','#D2A063','#C99559','#7A4E33'],
+  [12,7,32,20,'#CFC8BA','#C7C0B1','#B8AE9C','#7A4E33'],
+  [34,7,42,20,'#BFDCEB','#B5D4E4','#A6C8DB','#7A4E33'],
+  [44,7,49,16,'#E9D5C8','#E2CCBE','#D6BCAC','#7A4E33'],
+  [52,7,62,20,'#D9A66B','#D2A063','#C99559','#7A4E33']
+];
+const garden = [44,18,49,23];
+const inR = (x,y,z) => x>=z[0] && x<=z[2] && y>=z[1] && y<=z[3];
+const tiles = [];
+for (let y=0; y<H; y++) for (let x=0; x<W; x++) {
+  const odd = (x+y)%2;
+  let c = odd ? '#6BAA4F' : '#66A34A';
+  const onPath = y>=13 && y<=14;
+  if (onPath && x>=1 && x<=62) c = odd ? '#E2C48A' : '#DDBD80';
+  if (x>=46 && x<=47 && y>=15 && y<=18) c = odd ? '#E2C48A' : '#DDBD80';
+  if (inR(x,y,garden)) {
+    const edge = x===garden[0] || x===garden[2] || y===garden[3] || (y===garden[1] && !(x>=46 && x<=47));
+    c = edge ? '#3B6E31' : (odd ? '#8CC46B' : '#84BC63');
+  }
+  for (const h of halls) {
+    if (inR(x,y,h)) {
+      const edge = x===h[0] || x===h[2] || y===h[1] || y===h[3];
+      c = odd ? h[4] : h[5];
+      if (onPath) c = h[6];
+      const door = onPath || (h[0]===44 && y===h[3] && x>=46 && x<=47);
+      if (edge && !door) c = h[7];
+    }
+  }
+  if (x===0 || y===0 || x===W-1 || y===H-1) c = '#3B6E31';
+  tiles.push({ bg: c });
+}
+const treeTiles = [[2,2],[6,3],[11,2],[16,4],[24,2],[30,3],[36,2],[43,3],[51,2],[57,3],[61,5],[2,23],[7,25],[13,23],[19,25],[26,23],[31,25],[38,24],[41,22],[53,24],[58,23],[61,25],[11,10],[33,17],[51,11]];
+const trees = treeTiles.map(p => ({ x: p[0]*T, y: p[1]*T }));
+const flowers = [[45,19],[48,19],[45,22],[48,22],[47,21],[44,25],[50,24]].map(p => ({ x: p[0]*T, y: p[1]*T }));
+const zones = [
+  { x: 1*T, y: 144, name: '① 입구' },
+  { x: 12*T, y: 144, name: '② 디케이비엠시관' },
+  { x: 34*T, y: 144, name: '③ 인베스티관' },
+  { x: 44*T, y: 144, name: '④ 메가존클라우드관' },
+  { x: 52*T, y: 144, name: '⑤ 출구' }
+];
+const st = [
+  ['01','대한항공',14,10],
+  ['02','더 스타트',17,17],
+  ['03','대상',20,10],
+  ['04','삼성전기',23,17],
+  ['05','넥센타이어',26,10],
+  ['06','Salesforce 내부 패키지 및 공통 프레임워크 개발',29,17],
+  ['07','오늘의집',36,10],
+  ['08','한화비전',39,17],
+  ['09','필립모리스',46,10],
+  ['사이드','Reviewer',46,20]
+];
+const rootH = (this.props.showLegend ?? true) ? 1120 : 896;
+const stations = st.map(s => {
+  const top = s[3] <= 13;
+  return {
+    no: s[0], name: s[1], left: s[2]*T, top: s[3]*T,
+    screen: s[0]==='사이드' ? '#6BAA4F' : (s[0]==='08' ? '#F08A3C' : '#2F6BC7'),
+    mark: s[0]==='08',
+    labelLeft: s[2]*T + 16 - 88,
+    labelTop: top ? 'auto' : (((s[3]+1)*T + 4) + 'px'),
+    labelBottom: top ? ((rootH - s[3]*T + 4) + 'px') : 'auto'
+  };
+});
+const things = [
+  { left: 6*T+16-60, top: 10*T-24, label: '내 정보' },
+  { left: 3*T+16-60, top: 9*T-24, label: '안내판' },
+  { left: 3*T+16-60, top: 18*T+4, label: '이력 액자' },
+  { left: 55*T+16-60, top: 9*T-24, label: 'Contact' },
+  { left: 55*T+16-60, top: 18*T+4, label: 'PDF 다운로드' },
+  { left: 58*T+16-60, top: 19*T+8, label: '텍스트 버전' },
+  { left: 46*T-60, top: 24*T+4, label: '사이드 정원' }
+];
+const px = this.props.playerX ?? 4, py = this.props.playerY ?? 13;
+const showLegend = this.props.showLegend ?? true;
+const legend = [
+  { c: '#6BAA4F', n: '잔디 (밝은 칸)' }, { c: '#3B6E31', n: '울타리·덤불' },
+  { c: '#E2C48A', n: '흙길' }, { c: '#7A4E33', n: '벽·나무 기둥' },
+  { c: '#D9A66B', n: '입구·출구 광장' }, { c: '#CFC8BA', n: '디케이비엠시관 바닥' },
+  { c: '#BFDCEB', n: '인베스티관 바닥' }, { c: '#E9D5C8', n: '메가존클라우드관 바닥' },
+  { c: '#8CC46B', n: '사이드 정원' }, { c: '#2F6BC7', n: '전시대 화면' }
+];
+return {
+  tiles, trees, flowers, zones, stations, things, legend, showLegend,
+  showLabels: this.props.showLabels ?? true,
+  rootH,
+  playerLeft: px*T + 4, playerTop: py*T,
+  playerLabelLeft: px*T - 8, playerLabelTop: py*T - 18
+};
+}
+}
+</script>
+</body>
+</html>
