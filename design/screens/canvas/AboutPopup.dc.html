@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>내 정보 팝업</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Galmuri11';src:url(/_blob/575497809ed567d83858ab2e0c8bc3e5) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Galmuri11';src:url(/_blob/dd791cb07be09bcd086fb55e45f8062b) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(/_blob/474bd15529b06e00d4ef3325c52176e7) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(/_blob/d00706d9953ccaf936d853a8d767cc28) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(/_blob/ef9f751c21b98b4f06571a12903950aa) format('woff2');font-weight:700;font-display:swap}
+body{margin:0}
+a{color:#2F6BC7}a:hover{color:#1E2235}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 720px; overflow: hidden; background: #3B6E31; font-family: Pretendard, sans-serif; color: #1E2235">
+  <div style="position: absolute; left: 0; top: 0; transform: translate(0px, -40px)">
+    <dc-import name="MapOverview" show-legend="{{ false }}" show-labels="{{ false }}" player-x="{{ px }}" player-y="{{ py }}" hint-size="2048px,896px"></dc-import>
+  </div>
+  <div style="position: absolute; inset: 0; background: rgba(30,34,53,.62)"></div>
+
+  <div role="dialog" aria-modal="true" aria-labelledby="about-title" style="position: absolute; left: 200px; top: 40px; width: 880px; height: 640px; box-sizing: border-box; background: #FFF6E5; border: 4px solid #1E2235; box-shadow: 8px 8px 0 #1E2235; display: flex; flex-direction: column">
+    <div style="flex-shrink: 0; height: 56px; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; background: #1E2235; color: #FFF6E5; padding: 0 6px 0 20px">
+      <div style="font-family: Galmuri11, monospace; font-size: 22px; line-height: 33px">① 입구 · 내 정보</div>
+      <button aria-label="닫기" style="width: 44px; height: 44px; background: transparent; border: 0; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; outline: 3px solid #2F6BC7; outline-offset: 2px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFF6E5" stroke-width="3" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+
+    <div style="flex: 1; min-height: 0; display: flex">
+      <div style="width: 240px; flex-shrink: 0; box-sizing: border-box; padding: 24px; border-right: 2px dashed #1E2235; display: flex; flex-direction: column; gap: 12px">
+        <div style="width: 192px; height: 176px; box-sizing: border-box; background: #E8DCC4; border: 3px solid #1E2235; display: flex; align-items: center; justify-content: center">
+          <svg width="96" height="128" viewBox="0 0 12 16" shape-rendering="crispEdges" role="img" aria-label="문희수를 닮은 픽셀 캐릭터"><rect x="3" y="0" width="6" height="2" fill="#3A2A20"/><rect x="2" y="1" width="1" height="5" fill="#3A2A20"/><rect x="9" y="1" width="1" height="5" fill="#3A2A20"/><rect x="3" y="2" width="6" height="5" fill="#F2C9A0"/><rect x="4" y="4" width="1" height="1" fill="#1E2235"/><rect x="7" y="4" width="1" height="1" fill="#1E2235"/><rect x="2" y="7" width="8" height="6" fill="#F08A3C"/><rect x="3" y="13" width="2" height="3" fill="#1E2235"/><rect x="7" y="13" width="2" height="3" fill="#1E2235"/></svg>
+        </div>
+        <h2 id="about-title" style="margin: 0; font-family: Galmuri11, monospace; font-weight: 400; font-size: 33px; line-height: 44px">문희수</h2>
+        <div style="font-size: 16px; line-height: 1.7; font-weight: 700">Frontend Developer</div>
+      </div>
+
+      <div style="flex: 1; min-width: 0; overflow-y: auto; box-sizing: border-box; padding: 24px 28px; display: flex; flex-direction: column; gap: 24px">
+        <div style="display: flex; flex-direction: column; gap: 12px; font-size: 16px; line-height: 1.7">
+          <p style="margin: 0">Salesforce LWC와 Next.js를 기반으로 기업용 웹 서비스와 하이브리드 앱을 개발해 온 프론트엔드 개발자 문희수입니다.</p>
+          <p style="margin: 0">넥센타이어에서는 화면마다 반복되던 코드를 공통 클래스로 옮기고, 새 알림을 실시간으로 표시하도록 구현했습니다. 한화비전에서는 Salesforce 데이터의 갱신 주기에 따라 조회 방식을 나눠 데이터 로딩 시간을 약 12초에서 3~5초로 줄였습니다.</p>
+        </div>
+
+        <section style="display: flex; flex-direction: column; gap: 8px">
+          <h3 style="margin: 0; font-family: Galmuri11, monospace; font-weight: 400; font-size: 22px; line-height: 33px">경력</h3>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; flex-direction: column; gap: 2px; background: #FFFFFF; border: 2px solid #1E2235; padding: 8px 12px"><div style="display: flex; justify-content: space-between; gap: 16px; align-items: baseline"><div style="font-size: 16px; line-height: 1.5"><b>디케이비엠시</b> · UI/UX팀 대리 | 프론트엔드</div><div style="flex-shrink: 0; font-size: 14px; line-height: 1.5; color: #5C6070; font-variant-numeric: tabular-nums">2022.02 입사</div></div><div style="font-size: 14px; line-height: 1.5">Salesforce 기반 고객 포털과 B2B 주문 서비스 구축, 고객사별 공통 기능 패키지 개발</div></div>
+            <div style="display: flex; flex-direction: column; gap: 2px; background: #FFFFFF; border: 2px solid #1E2235; padding: 8px 12px"><div style="display: flex; justify-content: space-between; gap: 16px; align-items: baseline"><div style="font-size: 16px; line-height: 1.5"><b>인베스티</b> · 세일즈포스 대리 | 풀스택</div><div style="flex-shrink: 0; font-size: 14px; line-height: 1.5; color: #5C6070; font-variant-numeric: tabular-nums">2024.11 – 2025.10</div></div><div style="font-size: 14px; line-height: 1.5">오늘의집 재고·주문 관리 시스템 구축 및 한화비전 웹사이트 재구축</div></div>
+            <div style="display: flex; flex-direction: column; gap: 2px; background: #FFFFFF; border: 2px solid #1E2235; padding: 8px 12px"><div style="display: flex; justify-content: space-between; gap: 16px; align-items: baseline"><div style="font-size: 16px; line-height: 1.5"><b>메가존클라우드</b> · 프론트엔드 프리랜서</div><div style="flex-shrink: 0; font-size: 14px; line-height: 1.5; color: #5C6070; font-variant-numeric: tabular-nums">2026.03 – 2026.04</div></div><div style="font-size: 14px; line-height: 1.5">필립모리스 영업담당자 전용 서비스 분리 및 대시보드·실시간 알림 개발</div></div>
+          </div>
+        </section>
+
+        <section style="display: flex; flex-direction: column; gap: 8px">
+          <h3 style="margin: 0; font-family: Galmuri11, monospace; font-weight: 400; font-size: 22px; line-height: 33px">기술 스택</h3>
+          <sc-for list="{{ skills }}" as="g" hint-placeholder-count="3">
+            <div style="display: flex; gap: 12px; align-items: flex-start">
+              <div style="width: 84px; flex-shrink: 0; font-size: 14px; line-height: 1.5; font-weight: 700; padding-top: 3px">{{ g.label }}</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="5">
+                  <span style="background: #FFFFFF; border: 2px solid #1E2235; padding: 1px 8px; font-size: 14px; line-height: 1.5; font-weight: 500">{{ it }}</span>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </section>
+
+        <section style="display: flex; flex-direction: column; gap: 8px">
+          <h3 style="margin: 0; font-family: Galmuri11, monospace; font-weight: 400; font-size: 22px; line-height: 33px">학력</h3>
+          <div style="display: flex; justify-content: space-between; gap: 16px; font-size: 16px; line-height: 1.7"><span>김포대학교 컴퓨터네트워크 졸업</span><span style="font-size: 14px; color: #5C6070; font-variant-numeric: tabular-nums">2019.02</span></div>
+          <div style="display: flex; justify-content: space-between; gap: 16px; font-size: 16px; line-height: 1.7"><span>학점은행제 컴퓨터공학</span><span style="font-size: 14px; color: #5C6070; font-variant-numeric: tabular-nums">2023.03 – 2025.02</span></div>
+        </section>
+      </div>
+    </div>
+
+    <div style="flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 28px 18px; border-top: 2px dashed #1E2235">
+      <span style="font-size: 14px; line-height: 1.5; color: #5C6070">오른쪽 길을 따라가면 ② 디케이비엠시관이에요</span>
+      <button style="height: 44px; padding: 0 18px; background: #FFF6E5; border: 3px solid #1E2235; box-shadow: 4px 4px 0 #1E2235; font-family: inherit; font-weight: 700; font-size: 16px; color: #1E2235; cursor: pointer">닫기</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+  px: 7, py: 12,
+  skills: [
+    { label: '프론트엔드', items: ['JavaScript', 'TypeScript', 'Salesforce LWC', 'React', 'Next.js', 'Tailwind CSS', 'GSAP'] },
+    { label: '상태·통신', items: ['Zustand', 'React Query', 'WebSocket', 'CometD'] },
+    { label: '서버·운영', items: ['NestJS', 'Node.js', 'PostgreSQL', 'MongoDB', 'Docker', 'Nginx', 'AWS'] }
+  ]
+};
+}
+}
+</script>
+</body>
+</html>

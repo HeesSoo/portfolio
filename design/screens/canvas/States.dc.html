@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>상태 모음</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Galmuri11';src:url(/_blob/575497809ed567d83858ab2e0c8bc3e5) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Galmuri11';src:url(/_blob/dd791cb07be09bcd086fb55e45f8062b) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(/_blob/474bd15529b06e00d4ef3325c52176e7) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(/_blob/d00706d9953ccaf936d853a8d767cc28) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(/_blob/ef9f751c21b98b4f06571a12903950aa) format('woff2');font-weight:700;font-display:swap}
+body{margin:0}
+a{color:#2F6BC7}a:hover{color:#1E2235}
+</style>
+</helmet>
+<div style="width: 1280px; height: 1860px; box-sizing: border-box; padding: 40px; background: #FFF6E5; color: #1E2235; font-family: Pretendard, sans-serif; display: flex; flex-direction: column; gap: 32px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px">
+    <h1 style="margin: 0; font-family: Galmuri11, monospace; font-weight: 400; font-size: 44px; line-height: 55px">상태 모음</h1>
+    <div style="font-size: 14px; line-height: 1.5; color: #5C6070">로딩 · 오류 · 도움말 · 건너뛰기 링크 · noscript · 큰 지도</div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="font-size: 14px; line-height: 1.5; font-weight: 700">S-08 로딩 (게임 준비 중)</div>
+      <div role="status" aria-live="polite" style="height: 340px; background: #1E2235; color: #FFF6E5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px">
+        <svg width="48" height="64" viewBox="0 0 12 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="6" height="2" fill="#3A2A20"/><rect x="2" y="1" width="1" height="5" fill="#3A2A20"/><rect x="9" y="1" width="1" height="5" fill="#3A2A20"/><rect x="3" y="2" width="6" height="5" fill="#F2C9A0"/><rect x="4" y="4" width="1" height="1" fill="#1E2235"/><rect x="7" y="4" width="1" height="1" fill="#1E2235"/><rect x="2" y="7" width="8" height="6" fill="#F08A3C"/><rect x="3" y="13" width="2" height="3" fill="#1E2235"/><rect x="7" y="13" width="2" height="3" fill="#1E2235"/></svg>
+        <div style="font-family: Galmuri11, monospace; font-size: 33px; line-height: 44px">포트폴리오 월드</div>
+        <div style="width: 320px; height: 24px; box-sizing: border-box; border: 3px solid #FFF6E5; padding: 3px" aria-hidden="true"><div style="width: 60%; height: 100%; background: #F08A3C"></div></div>
+        <div style="font-size: 16px; line-height: 1.7; font-variant-numeric: tabular-nums">불러오는 중 · 60%</div>
+        <a href="ResumePage.dc.html" style="min-height: 44px; display: flex; align-items: center; color: #FFF6E5; font-size: 16px; font-weight: 700; text-decoration: underline">기다리지 않고 텍스트 버전으로 보기</a>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="font-size: 14px; line-height: 1.5; font-weight: 700">S-08 오류 (캔버스·WebGL 없음, 시작 실패)</div>
+      <div style="height: 340px; box-sizing: border-box; background: #3B6E31; display: flex; align-items: center; justify-content: center; padding: 24px">
+        <div role="alert" style="width: 100%; box-sizing: border-box; background: #FFF6E5; border: 4px solid #1E2235; box-shadow: 8px 8px 0 #1E2235; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+          <div style="font-family: Galmuri11, monospace; font-size: 22px; line-height: 33px">게임 화면을 열 수 없어요</div>
+          <p style="margin: 0; font-size: 16px; line-height: 1.7">이 브라우저에서는 그래픽(WebGL)을 쓸 수 없어요. 같은 내용을 텍스트 버전과 PDF로 볼 수 있어요.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 12px">
+            <a href="ResumePage.dc.html" style="height: 44px; box-sizing: border-box; display: flex; align-items: center; padding: 0 16px; background: #F08A3C; border: 3px solid #1E2235; box-shadow: 4px 4px 0 #1E2235; color: #1E2235; text-decoration: none; font-weight: 700; font-size: 16px">텍스트 버전으로 보기</a>
+            <a href="#" download style="height: 44px; box-sizing: border-box; display: flex; align-items: center; padding: 0 16px; background: #FFF6E5; border: 3px solid #1E2235; box-shadow: 4px 4px 0 #1E2235; color: #1E2235; text-decoration: none; font-weight: 700; font-size: 16px">PDF 다운로드</a>
+            <button style="height: 44px; padding: 0 16px; background: #FFF6E5; border: 3px solid #1E2235; box-shadow: 4px 4px 0 #1E2235; font-family: inherit; font-weight: 700; font-size: 16px; color: #1E2235; cursor: pointer">다시 시도</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="font-size: 14px; line-height: 1.5; font-weight: 700">S-06 도움말 (? 키 · HUD ? 버튼)</div>
+      <div role="dialog" aria-modal="true" aria-labelledby="help-title" style="height: 420px; box-sizing: border-box; background: #FFF6E5; border: 4px solid #1E2235; box-shadow: 8px 8px 0 #1E2235; display: flex; flex-direction: column">
+        <div style="flex-shrink: 0; height: 56px; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; background: #1E2235; color: #FFF6E5; padding: 0 6px 0 20px">
+          <div id="help-title" style="font-family: Galmuri11, monospace; font-size: 22px; line-height: 33px">도움말 · 조작법</div>
+          <button aria-label="닫기" style="width: 44px; height: 44px; background: transparent; border: 0; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFF6E5" stroke-width="3" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+        </div>
+        <div style="flex: 1; padding: 16px 24px; display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.5">
+          <sc-for list="{{ help }}" as="h" hint-placeholder-count="6">
+            <div style="display: flex; align-items: center; gap: 12px">
+              <div style="width: 200px; flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 4px">
+                <sc-for list="{{ h.keys }}" as="k" hint-placeholder-count="2">
+                  <span style="font-family: Galmuri11, monospace; font-size: 11px; line-height: 16px; background: #FFFFFF; border: 2px solid #1E2235; padding: 2px 6px">{{ k }}</span>
+                </sc-for>
+              </div>
+              <div>{{ h.what }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="flex-shrink: 0; display: flex; justify-content: flex-end; padding: 12px 24px 16px; border-top: 2px dashed #1E2235">
+          <button style="height: 44px; padding: 0 18px; background: #FFF6E5; border: 3px solid #1E2235; box-shadow: 4px 4px 0 #1E2235; font-family: inherit; font-weight: 700; font-size: 16px; color: #1E2235; cursor: pointer">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="font-size: 14px; line-height: 1.5; font-weight: 700">첫 Tab 건너뛰기 링크 · JS 꺼짐(noscript)</div>
+      <div style="height: 420px; display: flex; flex-direction: column; gap: 16px">
+        <div style="position: relative; height: 160px; overflow: hidden; background: #3B6E31">
+          <div style="position: absolute; left: 0; top: 0; transform: translate(0px, -300px)">
+            <dc-import name="MapOverview" show-legend="{{ false }}" show-labels="{{ false }}" player-x="{{ 4 }}" player-y="{{ 13 }}" hint-size="2048px,896px"></dc-import>
+          </div>
+          <a href="ResumePage.dc.html" style="position: absolute; left: 16px; top: 16px; height: 44px; box-sizing: border-box; display: flex; align-items: center; padding: 0 16px; background: #FFF6E5; border: 3px solid #1E2235; color: #1E2235; text-decoration: none; font-weight: 700; font-size: 16px; outline: 3px solid #2F6BC7; outline-offset: 2px">텍스트 버전으로 보기</a>
+          <div style="position: absolute; left: 16px; bottom: 12px; background: #FFF6E5; border: 2px solid #1E2235; font-size: 12px; line-height: 1.5; font-weight: 700; padding: 1px 8px">평소엔 화면 밖, 포커스 받으면 왼쪽 위에 나타남</div>
+        </div>
+        <div style="flex: 1; box-sizing: border-box; background: #FFF6E5; border: 4px solid #1E2235; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px">
+          <div style="font-family: Galmuri11, monospace; font-size: 22px; line-height: 33px">JavaScript가 꺼져 있어요</div>
+          <p style="margin: 0; font-size: 16px; line-height: 1.7">게임 화면은 JavaScript가 있어야 움직여요. 같은 내용을 텍스트 버전에서 모두 볼 수 있어요.</p>
+          <a href="ResumePage.dc.html" style="align-self: flex-start; height: 44px; box-sizing: border-box; display: flex; align-items: center; padding: 0 16px; background: #F08A3C; border: 3px solid #1E2235; box-shadow: 4px 4px 0 #1E2235; color: #1E2235; text-decoration: none; font-weight: 700; font-size: 16px">텍스트 버전으로 보기</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="font-size: 14px; line-height: 1.5; font-weight: 700">S-05 큰 지도 (M 키 · 미니맵 누르기)</div>
+    <div role="dialog" aria-modal="true" aria-labelledby="bigmap-title" style="width: 1200px; box-sizing: border-box; background: #FFF6E5; border: 4px solid #1E2235; box-shadow: 8px 8px 0 #1E2235; display: flex; flex-direction: column">
+      <div style="height: 56px; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; background: #1E2235; color: #FFF6E5; padding: 0 6px 0 20px">
+        <div id="bigmap-title" style="font-family: Galmuri11, monospace; font-size: 22px; line-height: 33px">큰 지도</div>
+        <button aria-label="닫기" style="width: 44px; height: 44px; background: transparent; border: 0; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFF6E5" stroke-width="3" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+      </div>
+      <div style="padding: 16px; display: flex; gap: 16px">
+        <div role="img" aria-label="맵 전체: 5구역과 전시대 10개, 현재 위치 ② 디케이비엠시관" style="position: relative; width: 1024px; height: 448px; flex-shrink: 0; overflow: hidden; border: 3px solid #1E2235; box-sizing: content-box; background: #3B6E31">
+          <div style="position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: scale(0.5)">
+            <dc-import name="MapOverview" show-legend="{{ false }}" show-labels="{{ false }}" player-x="{{ px }}" player-y="{{ py }}" hint-size="2048px,896px"></dc-import>
+          </div>
+          <sc-for list="{{ zoneTags }}" as="z" hint-placeholder-count="5">
+            <span style="position: absolute; left: {{ z.left }}px; top: 64px; background: #1E2235; color: #FFF6E5; font-family: Galmuri11, monospace; font-size: 11px; line-height: 16px; padding: 2px 6px; white-space: nowrap">{{ z.name }}</span>
+          </sc-for>
+          <sc-for list="{{ pins }}" as="p" hint-placeholder-count="10">
+            <span style="position: absolute; left: {{ p.left }}px; top: {{ p.top }}px; display: flex; gap: 2px">
+              <span style="background: #FFF6E5; border: 2px solid #1E2235; font-family: Galmuri11, monospace; font-size: 11px; line-height: 16px; padding: 0 3px">{{ p.no }}</span>
+              <sc-if value="{{ p.seen }}" hint-placeholder-val="{{ false }}"><span style="background: #6BAA4F; border: 2px solid #1E2235; font-size: 12px; line-height: 16px; font-weight: 700; padding: 0 3px">✓</span></sc-if>
+            </span>
+          </sc-for>
+          <span style="position: absolute; left: 404px; top: 168px; background: #2F6BC7; color: #FFFFFF; border: 2px solid #1E2235; font-size: 12px; line-height: 16px; font-weight: 700; padding: 0 4px">나</span>
+        </div>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.5">
+          <div style="display: flex; align-items: center; gap: 6px"><span style="background: #6BAA4F; border: 2px solid #1E2235; font-size: 12px; line-height: 16px; font-weight: 700; padding: 0 3px">✓</span>본 곳</div>
+          <div style="display: flex; align-items: center; gap: 6px"><span style="background: #2F6BC7; color: #FFFFFF; border: 2px solid #1E2235; font-size: 12px; line-height: 16px; font-weight: 700; padding: 0 4px">나</span>지금 위치</div>
+          <div style="font-variant-numeric: tabular-nums">본 프로젝트 4/10</div>
+          <div style="color: #5C6070">내 정보 ✓<br>Contact 아직</div>
+        </div>
+      </div>
+      <div style="padding: 0 16px 16px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{ pins }}" as="p" hint-placeholder-count="10">
+          <div style="display: flex; gap: 6px; align-items: flex-start; background: #FFFFFF; border: 2px solid #1E2235; padding: 6px 8px; font-size: 14px; line-height: 1.5">
+            <span style="font-family: Galmuri11, monospace; font-size: 11px; line-height: 21px; flex-shrink: 0">{{ p.no }}</span>
+            <span style="flex: 1; min-width: 0">{{ p.name }}</span>
+            <sc-if value="{{ p.seen }}" hint-placeholder-val="{{ false }}"><span style="flex-shrink: 0; font-weight: 700">✓</span></sc-if>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px 16px; border-top: 2px dashed #1E2235">
+        <span style="font-size: 14px; line-height: 1.5; color: #5C6070">M 또는 ESC로 닫아요. 지도는 보기만 하고 순간 이동은 하지 않아요.</span>
+        <button style="height: 44px; padding: 0 18px; background: #FFF6E5; border: 3px solid #1E2235; box-shadow: 4px 4px 0 #1E2235; font-family: inherit; font-weight: 700; font-size: 16px; color: #1E2235; cursor: pointer">닫기</button>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1860}}'>
+class Component extends DCLogic {
+renderVals() {
+const S = 16;
+const st = [['01','대한항공',14,10],['02','더 스타트',17,17],['03','대상',20,10],['04','삼성전기',23,17],['05','넥센타이어',26,10],['06','Salesforce 내부 패키지 및 공통 프레임워크 개발',29,17],['07','오늘의집',36,10],['08','한화비전',39,17],['09','필립모리스',46,10],['사이드','Reviewer',46,20]];
+const pins = st.map((s, i) => ({ no: s[0], name: s[1], seen: i < 4, left: s[2]*S - 4, top: s[3] <= 13 ? s[3]*S - 22 : (s[3]+1)*S + 2 }));
+const zoneTags = [['① 입구',1],['② 디케이비엠시관',12],['③ 인베스티관',34],['④ 메가존클라우드관',44],['⑤ 출구',52]].map(z => ({ name: z[0], left: z[1]*S }));
+const help = [
+  { keys: ['←↑↓→', 'WASD'], what: '걷기 (모바일: 조이스틱)' },
+  { keys: ['E', 'Enter', 'Space'], what: '가까운 대상 살펴보기 (모바일: 보기 버튼)' },
+  { keys: ['M'], what: '큰 지도 열기·닫기' },
+  { keys: ['?'], what: '도움말 열기' },
+  { keys: ['ESC'], what: '팝업·지도·도움말 닫기' },
+  { keys: ['Tab'], what: '첫 Tab: 텍스트 버전으로 건너뛰기' }
+];
+return { px: 26, py: 12, pins, zoneTags, help };
+}
+}
+</script>
+</body>
+</html>

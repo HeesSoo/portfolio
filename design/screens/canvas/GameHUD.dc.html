@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>게임 화면 HUD</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Galmuri11';src:url(/_blob/575497809ed567d83858ab2e0c8bc3e5) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Galmuri11';src:url(/_blob/dd791cb07be09bcd086fb55e45f8062b) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(/_blob/474bd15529b06e00d4ef3325c52176e7) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(/_blob/d00706d9953ccaf936d853a8d767cc28) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(/_blob/ef9f751c21b98b4f06571a12903950aa) format('woff2');font-weight:700;font-display:swap}
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 720px; overflow: hidden; background: #3B6E31; font-family: Pretendard, sans-serif; color: #1E2235">
+  <div style="position: absolute; left: 0; top: 0; transform: translate(-208px, -40px)">
+    <dc-import name="MapOverview" show-legend="{{ false }}" show-labels="{{ false }}" player-x="{{ px }}" player-y="{{ py }}" hint-size="2048px,896px"></dc-import>
+  </div>
+
+  <div style="position: absolute; left: 24px; top: 24px; display: flex; flex-direction: column; gap: 8px">
+    <div style="align-self: flex-start; background: #1E2235; color: #FFF6E5; padding: 4px 14px; font-family: Galmuri11, monospace; font-size: 22px; line-height: 33px; box-shadow: 4px 4px 0 rgba(30,34,53,.4)">② 디케이비엠시관</div>
+    <div style="display: flex; gap: 6px; font-size: 14px; line-height: 1.5; font-weight: 700; font-variant-numeric: tabular-nums">
+      <span style="background: #6BAA4F; border: 2px solid #1E2235; padding: 2px 8px">내 정보 ✓</span>
+      <span style="background: #FFF6E5; border: 2px solid #1E2235; padding: 2px 8px">프로젝트 4/10</span>
+      <span style="background: #FFF6E5; border: 2px dashed #1E2235; padding: 2px 8px; color: #5C6070">Contact</span>
+    </div>
+  </div>
+
+  <div style="position: absolute; right: 24px; top: 24px; display: flex; gap: 12px">
+    <a href="ResumePage.dc.html" style="height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #FFF6E5; color: #1E2235; border: 3px solid #1E2235; box-shadow: 4px 4px 0 #1E2235; text-decoration: none; font-weight: 700; font-size: 16px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.5" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>텍스트 버전
+    </a>
+    <a href="#" download style="height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #F08A3C; color: #1E2235; border: 3px solid #1E2235; box-shadow: 4px 4px 0 #1E2235; text-decoration: none; font-weight: 700; font-size: 16px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.5" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>PDF 다운로드
+    </a>
+    <button aria-label="조작 도움말" style="width: 44px; height: 44px; background: #FFF6E5; border: 3px solid #1E2235; box-shadow: 4px 4px 0 #1E2235; font-family: Galmuri11, monospace; font-size: 22px; line-height: 33px; color: #1E2235; cursor: pointer; padding: 0">?</button>
+  </div>
+
+  <div style="position: absolute; left: 490px; top: 214px; width: 300px; display: flex; flex-direction: column; align-items: center" aria-live="polite">
+    <div style="background: #2F6BC7; color: #FFFFFF; border: 3px solid #1E2235; padding: 6px 12px; font-weight: 700; font-size: 16px; line-height: 1.5; display: flex; align-items: center; gap: 8px; white-space: nowrap">
+      <span style="font-family: Galmuri11, monospace; font-size: 11px; line-height: 16px; background: #FFFFFF; color: #1E2235; border: 2px solid #1E2235; padding: 1px 6px">E</span>넥센타이어 살펴보기
+    </div>
+    <div style="width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 8px solid #1E2235"></div>
+  </div>
+
+  <div style="position: absolute; left: 24px; bottom: 24px; background: rgba(30,34,53,.88); color: #FFF6E5; padding: 10px 14px; display: flex; gap: 18px; align-items: center; font-size: 14px; line-height: 1.5">
+    <span style="display: flex; align-items: center; gap: 6px"><b style="font-family: Galmuri11, monospace; font-weight: 400; font-size: 11px; line-height: 16px; border: 2px solid #FFF6E5; padding: 1px 5px">←↑↓→</b><b style="font-family: Galmuri11, monospace; font-weight: 400; font-size: 11px; line-height: 16px; border: 2px solid #FFF6E5; padding: 1px 5px">WASD</b>이동</span>
+    <span style="display: flex; align-items: center; gap: 6px"><b style="font-family: Galmuri11, monospace; font-weight: 400; font-size: 11px; line-height: 16px; border: 2px solid #FFF6E5; padding: 1px 5px">E</b><b style="font-family: Galmuri11, monospace; font-weight: 400; font-size: 11px; line-height: 16px; border: 2px solid #FFF6E5; padding: 1px 5px">Enter</b><b style="font-family: Galmuri11, monospace; font-weight: 400; font-size: 11px; line-height: 16px; border: 2px solid #FFF6E5; padding: 1px 5px">Space</b>살펴보기</span>
+    <span style="display: flex; align-items: center; gap: 6px"><b style="font-family: Galmuri11, monospace; font-weight: 400; font-size: 11px; line-height: 16px; border: 2px solid #FFF6E5; padding: 1px 5px">M</b>큰 지도</span>
+    <span style="display: flex; align-items: center; gap: 6px"><b style="font-family: Galmuri11, monospace; font-weight: 400; font-size: 11px; line-height: 16px; border: 2px solid #FFF6E5; padding: 1px 5px">?</b>도움말</span>
+    <span style="display: flex; align-items: center; gap: 6px"><b style="font-family: Galmuri11, monospace; font-weight: 400; font-size: 11px; line-height: 16px; border: 2px solid #FFF6E5; padding: 1px 5px">ESC</b>닫기</span>
+  </div>
+
+  <div style="position: absolute; right: 24px; bottom: 24px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end">
+    <div style="font-family: Galmuri11, monospace; font-size: 11px; line-height: 16px; background: #1E2235; color: #FFF6E5; padding: 2px 8px">MAP · M</div>
+    <button aria-label="큰 지도 열기" style="position: relative; width: 262px; height: 118px; padding: 0; overflow: hidden; border: 3px solid #1E2235; box-shadow: 4px 4px 0 #1E2235; background: #3B6E31; cursor: pointer">
+      <div style="position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: scale(0.125)">
+        <dc-import name="MapOverview" show-legend="{{ false }}" show-labels="{{ false }}" player-x="{{ px }}" player-y="{{ py }}" hint-size="2048px,896px"></dc-import>
+      </div>
+      <div style="position: absolute; left: 26px; top: 5px; width: 160px; height: 90px; border: 2px solid #FFFFFF; box-sizing: border-box"></div>
+      <div style="position: absolute; left: 101px; top: 45px; width: 8px; height: 8px; background: #2F6BC7; border: 2px solid #FFFFFF; box-sizing: border-box"></div>
+    </button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return { px: 26, py: 12 };
+}
+}
+</script>
+</body>
+</html>

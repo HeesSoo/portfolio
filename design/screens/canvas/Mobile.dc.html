@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>모바일 게임 화면</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Galmuri11';src:url(/_blob/575497809ed567d83858ab2e0c8bc3e5) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Galmuri11';src:url(/_blob/dd791cb07be09bcd086fb55e45f8062b) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(/_blob/474bd15529b06e00d4ef3325c52176e7) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(/_blob/d00706d9953ccaf936d853a8d767cc28) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Pretendard';src:url(/_blob/ef9f751c21b98b4f06571a12903950aa) format('woff2');font-weight:700;font-display:swap}
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #3B6E31; font-family: Pretendard, sans-serif; color: #1E2235">
+  <div style="position: absolute; left: 0; top: 0; transform: translate(-653px, 0px)">
+    <dc-import name="MapOverview" show-legend="{{ false }}" show-labels="{{ false }}" player-x="{{ px }}" player-y="{{ py }}" hint-size="2048px,896px"></dc-import>
+  </div>
+
+  <div style="position: absolute; left: 16px; right: 16px; top: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+    <span style="background: #FFF6E5; border: 2px solid #1E2235; font-size: 14px; line-height: 1.5; font-weight: 700; padding: 2px 8px; font-variant-numeric: tabular-nums">프로젝트 4/10</span>
+    <div style="display: flex; gap: 8px">
+      <a href="ResumePage.dc.html" aria-label="텍스트 버전" style="width: 44px; height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: #FFF6E5; border: 3px solid #1E2235; box-shadow: 3px 3px 0 #1E2235"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.5" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></a>
+      <a href="#" download aria-label="PDF 다운로드" style="width: 44px; height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: #F08A3C; border: 3px solid #1E2235; box-shadow: 3px 3px 0 #1E2235"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.5" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+      <button aria-label="큰 지도" style="width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; background: #FFF6E5; border: 3px solid #1E2235; box-shadow: 3px 3px 0 #1E2235; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.5" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button>
+    </div>
+  </div>
+  <div style="position: absolute; left: 16px; top: 72px; background: #1E2235; color: #FFF6E5; padding: 4px 12px; font-family: Galmuri11, monospace; font-size: 22px; line-height: 33px">② 디케이비엠시관</div>
+
+  <div style="position: absolute; left: 70px; top: 254px; width: 250px; display: flex; flex-direction: column; align-items: center">
+    <div style="background: #2F6BC7; color: #FFFFFF; border: 3px solid #1E2235; padding: 5px 10px; font-weight: 700; font-size: 14px; line-height: 1.5; white-space: nowrap">넥센타이어 · 보기 버튼으로 열기</div>
+    <div style="width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 7px solid #1E2235"></div>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 248px; background: rgba(30,34,53,.6)"></div>
+
+  <div style="position: absolute; left: 24px; bottom: 74px; width: 128px; height: 128px; box-sizing: border-box; border-radius: 50%; background: rgba(255,246,229,.25); border: 3px solid #FFF6E5; display: flex; align-items: center; justify-content: center" aria-hidden="true">
+    <svg style="position: absolute; top: 8px" width="16" height="12" viewBox="0 0 8 6" shape-rendering="crispEdges"><rect x="3" y="0" width="2" height="2" fill="#FFF6E5"/><rect x="1" y="2" width="6" height="2" fill="#FFF6E5"/><rect x="0" y="4" width="8" height="2" fill="#FFF6E5"/></svg>
+    <svg style="position: absolute; bottom: 8px" width="16" height="12" viewBox="0 0 8 6" shape-rendering="crispEdges"><rect x="0" y="0" width="8" height="2" fill="#FFF6E5"/><rect x="1" y="2" width="6" height="2" fill="#FFF6E5"/><rect x="3" y="4" width="2" height="2" fill="#FFF6E5"/></svg>
+    <svg style="position: absolute; left: 8px" width="12" height="16" viewBox="0 0 6 8" shape-rendering="crispEdges"><rect x="0" y="3" width="2" height="2" fill="#FFF6E5"/><rect x="2" y="1" width="2" height="6" fill="#FFF6E5"/><rect x="4" y="0" width="2" height="8" fill="#FFF6E5"/></svg>
+    <svg style="position: absolute; right: 8px" width="12" height="16" viewBox="0 0 6 8" shape-rendering="crispEdges"><rect x="0" y="0" width="2" height="8" fill="#FFF6E5"/><rect x="2" y="1" width="2" height="6" fill="#FFF6E5"/><rect x="4" y="3" width="2" height="2" fill="#FFF6E5"/></svg>
+    <div style="width: 56px; height: 56px; box-sizing: border-box; border-radius: 50%; background: #FFF6E5; border: 3px solid #1E2235; box-shadow: 0 4px 0 #1E2235; transform: translate(14px, -10px)"></div>
+  </div>
+  <div style="position: absolute; left: 24px; bottom: 40px; width: 128px; display: flex; justify-content: center"><span style="background: #FFF6E5; border: 2px solid #1E2235; font-size: 12px; line-height: 1.5; font-weight: 700; padding: 1px 8px">끌어서 이동</span></div>
+
+  <div style="position: absolute; right: 28px; bottom: 80px; display: flex; flex-direction: column; align-items: center; gap: 8px">
+    <button aria-label="살펴보기: 넥센타이어" style="width: 84px; height: 84px; border-radius: 50%; background: #F08A3C; border: 4px solid #1E2235; box-shadow: 0 5px 0 #1E2235; font-family: Galmuri11, monospace; font-size: 22px; line-height: 33px; color: #1E2235; cursor: pointer; padding: 0">보기</button>
+  </div>
+  <div style="position: absolute; right: 28px; bottom: 40px; width: 84px; display: flex; justify-content: center"><span style="background: #FFF6E5; border: 2px solid #1E2235; font-size: 12px; line-height: 1.5; font-weight: 700; padding: 1px 8px; white-space: nowrap">살펴보기</span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { px: 26, py: 12 };
+}
+}
+</script>
+</body>
+</html>
