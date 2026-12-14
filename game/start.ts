@@ -1,11 +1,24 @@
 // Phaser 게임 만들기. 이 파일은 브라우저에서만, 캔버스 검사를 통과한 뒤 dynamic import로 불린다.
 import * as Phaser from "phaser";
-import { canMoveTo, motionSettings, DIR_DELTA, type Dir, type World } from "@/lib/world";
+import {
+  canMoveTo,
+  clampScroll,
+  followFactor,
+  motionSettings,
+  rectsOverlap,
+  walkPose,
+  DIR_DELTA,
+  type Dir,
+  type Point,
+  type World,
+} from "@/lib/world";
 import {
   PLAYER,
   PLAYER_WALK_A,
   PLAYER_WALK_B,
   PLAYER_BACK,
+  PLAYER_BACK_A,
+  PLAYER_BACK_B,
   TREE,
   FLOWER,
   START_MARK,
@@ -22,6 +35,17 @@ import type { GameBus } from "@/lib/game-bus";
 const SCALE = 2;
 /** 한 칸 걷는 시간(ms) */
 const STEP_MS = 110;
+/** 한 프레임에서 셈할 최대 시간(ms). 탭을 오래 비웠다 돌아와도 여러 칸을 한꺼번에 뛰지 않게 */
+const MAX_DELTA_MS = 100;
+/** 플레이어 그림 왼쪽 여백(32px 칸 안 24px 그림을 가운데로) */
+const PLAYER_LEFT = 4;
+/** 구역 표지가 HUD와 겹치면 흐려지는 시간(ms) */
+const LABEL_FADE_MS = 150;
+/** HUD 위치를 다시 읽는 간격(ms) */
+const HUD_REFRESH_MS = 250;
+
+/** 화면(캔버스 기준 CSS px) 위 사각형 */
+export type ScreenRect = { x: number; y: number; w: number; h: number };
 
 export type GameDeps = {
   world: World;
@@ -30,8 +54,13 @@ export type GameDeps = {
   bus: GameBus;
   projectKinds: Record<string, "work" | "side">;
   zoneFont: string;
+  /** 구역 표지가 피해야 할 HUD 상자들(캔버스 기준). 없으면 피하지 않는다 */
+  hudRects?: () => ScreenRect[];
   onReady: () => void;
 };
+
+/** 앞뒤 순서: 아래 칸(y가 큰) 것이 앞. 같은 칸이면 소품 < 표지 < 플레이어 */
+const depthOfRow = (row: number) => 10 + row * 10;
 
 const hex = (c: string) => Number.parseInt(c.slice(1), 16);
 
@@ -43,26 +72,44 @@ function drawArt(g: Phaser.GameObjects.Graphics, art: PixelArt, left: number, to
 }
 
 function makeTexture(scene: Phaser.Scene, key: string, art: PixelArt) {
+  if (scene.textures.exists(key)) return;
   const g = scene.make.graphics({}, false);
   drawArt(g, art, 0, 0);
   g.generateTexture(key, art.w * SCALE, art.h * SCALE);
   g.destroy();
 }
 
+type ZoneLabel = { parts: { setAlpha: (a: number) => unknown }[]; rect: ScreenRect; alpha: number };
+
 class WorldScene extends Phaser.Scene {
   private deps: GameDeps;
   private player!: Phaser.GameObjects.Image;
-  private tile = { x: 0, y: 0 };
-  private from = { x: 0, y: 0 };
+  private tile: Point = { x: 0, y: 0 };
+  private from: Point = { x: 0, y: 0 };
+  /** 지금 그릴 위치(타일 단위, 걷는 중이면 소수) */
+  private pos: Point = { x: 0, y: 0 };
   private moving = false;
   private progress = 0;
   private facing: Dir = "down";
   private lastBump = "";
-  private walkFrame = 0;
+  /** 걷기 시작부터 지난 시간(ms). 서 있으면 null */
+  private walkMs: number | null = null;
+  /** 카메라 scroll(소수). 화면에는 반올림해서 쓰고, 플레이어도 같은 기준으로 맞춘다 */
+  private camX = 0;
+  private camY = 0;
+  private labels: ZoneLabel[] = [];
+  private hud: ScreenRect[] = [];
+  private hudAge = Infinity;
+  /** 구역 표지는 바닥에 깔린 표지라 플레이어를 가리지 않는다(플레이어는 늘 이보다 앞) */
+  private labelDepth = 0;
 
   constructor(deps: GameDeps) {
     super("world");
     this.deps = deps;
+  }
+
+  private get reduced() {
+    return this.deps.store.getState().reducedMotion;
   }
 
   create() {
@@ -71,7 +118,7 @@ class WorldScene extends Phaser.Scene {
     const W = world.map.width * T;
     const H = world.map.height * T;
 
-    // 맵(바닥·나무·꽃·소품)은 한 장의 텍스처로 그린다
+    // 바닥(타일·꽃·시작 표시)은 한 장의 텍스처로 그린다
     const g = this.make.graphics({}, false);
     for (let y = 0; y < world.map.height; y++)
       for (let x = 0; x < world.map.width; x++) {
@@ -79,26 +126,37 @@ class WorldScene extends Phaser.Scene {
         g.fillRect(x * T, y * T, T, T);
       }
     for (const [x, y] of world.layout?.flowers ?? []) drawArt(g, FLOWER, x * T, y * T);
-    for (const [x, y] of world.layout?.trees ?? []) drawArt(g, TREE, x * T, y * T);
     drawArt(g, START_MARK, world.map.start.x * T, world.map.start.y * T);
-    for (const o of world.objects) {
-      const art = objectArt(o.kind, o.mark, o.projectId ? this.deps.projectKinds[o.projectId] : undefined);
-      const left = o.x * T + Math.round((T - art.w * SCALE) / 2);
-      drawArt(g, art, left, o.y * T + (T - art.h * SCALE));
-      if (o.mark === "metric") drawArt(g, METRIC_STAR, o.x * T + 16, o.y * T - 16);
-    }
     g.generateTexture("map", W, H);
     g.destroy();
-    this.add.image(0, 0, "map").setOrigin(0, 0);
+    this.add.image(0, 0, "map").setOrigin(0, 0).setDepth(0);
+
+    // 나무·소품은 따로 세워 y 순서로 앞뒤를 정한다(위 칸이면 뒤, 아래 칸이면 앞)
+    makeTexture(this, "tree", TREE);
+    for (const [x, y] of world.layout?.trees ?? []) this.add.image(x * T, y * T, "tree").setOrigin(0, 0).setDepth(depthOfRow(y));
+    makeTexture(this, "metric-star", METRIC_STAR);
+    for (const o of world.objects) {
+      const art = objectArt(o.kind, o.mark, o.projectId ? this.deps.projectKinds[o.projectId] : undefined);
+      const key = `obj-${o.id}`;
+      makeTexture(this, key, art);
+      const left = o.x * T + Math.round((T - art.w * SCALE) / 2);
+      this.add.image(left, o.y * T + (T - art.h * SCALE), key).setOrigin(0, 0).setDepth(depthOfRow(o.y));
+      if (o.mark === "metric") this.add.image(o.x * T + 16, o.y * T - 16, "metric-star").setOrigin(0, 0).setDepth(depthOfRow(o.y) + 1);
+    }
 
     makeTexture(this, "player", PLAYER);
     makeTexture(this, "player-a", PLAYER_WALK_A);
     makeTexture(this, "player-b", PLAYER_WALK_B);
     makeTexture(this, "player-back", PLAYER_BACK);
+    makeTexture(this, "player-back-a", PLAYER_BACK_A);
+    makeTexture(this, "player-back-b", PLAYER_BACK_B);
 
-    // 구역 표지(맵 위 잔디, y = 4.5칸)
+    // 구역 표지(맵 위 잔디, y = 4.5칸). 걸친 칸(5)의 나무보다 앞, 플레이어보다 뒤
+    const labelY = 144;
+    const labelDepth = depthOfRow(Math.floor((labelY + 36) / T)) + 3;
+    this.labelDepth = labelDepth;
     for (const z of world.zones) {
-      const t = this.add.text(z.xMin * T, 144, z.name, {
+      const t = this.add.text(z.xMin * T, labelY, z.name, {
         fontFamily: this.deps.zoneFont,
         fontSize: "22px",
         color: "#FFF6E5",
@@ -107,22 +165,23 @@ class WorldScene extends Phaser.Scene {
       });
       t.setResolution(1);
       const shadow = this.add.rectangle(t.x + 4, t.y + 4, t.width, t.height, 0x24481e).setOrigin(0, 0);
-      shadow.setDepth(1);
-      t.setDepth(2);
+      shadow.setDepth(labelDepth);
+      t.setDepth(labelDepth + 1);
+      this.labels.push({ parts: [t, shadow], rect: { x: t.x, y: t.y, w: t.width + 4, h: t.height + 4 }, alpha: 1 });
     }
 
     const s = store.getState().player;
     this.tile = { ...s };
     this.from = { ...s };
-    this.player = this.add.image(0, 0, "player").setOrigin(0, 0).setDepth(5);
-    this.placePlayer(s.x, s.y);
+    this.pos = { ...s };
+    this.player = this.add.image(0, 0, "player").setOrigin(0, 0);
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, W, H);
     cam.setRoundPixels(true);
-    const lerp = motionSettings(store.getState().reducedMotion).cameraLerp;
-    cam.startFollow(this.player, true, lerp, lerp, -12, -16);
     cam.setBackgroundColor("#3B6E31");
+    this.followCamera(0, true);
+    this.drawPlayer();
 
     this.game.events.on(Phaser.Core.Events.POST_RENDER, this.publishCamera, this);
     this.deps.onReady();
@@ -133,20 +192,40 @@ class WorldScene extends Phaser.Scene {
     this.deps.bus.emitCamera({ scrollX: Math.round(cam.scrollX), scrollY: Math.round(cam.scrollY), width: cam.width, height: cam.height });
   }
 
-  private placePlayer(tx: number, ty: number) {
-    const T = this.deps.world.map.tileSize;
-    this.player.setPosition(Math.round(tx * T + 4), Math.round(ty * T));
+  /** 카메라가 플레이어 가운데를 부드럽게 따라간다. 시간 기반 lerp, 소수 scroll을 따로 들고 화면에는 정수로 */
+  private followCamera(delta: number, snap = false) {
+    const { world } = this.deps;
+    const T = world.map.tileSize;
+    const cam = this.cameras.main;
+    const W = world.map.width * T;
+    const H = world.map.height * T;
+    const cx = this.pos.x * T + PLAYER_LEFT + this.player.width / 2;
+    const cy = this.pos.y * T + this.player.height / 2;
+    const tx = clampScroll(cx - cam.width / 2, W, cam.width);
+    const ty = clampScroll(cy - cam.height / 2, H, cam.height);
+    const k = snap ? 1 : followFactor(motionSettings(this.reduced).cameraLerp, delta);
+    this.camX += (tx - this.camX) * k;
+    this.camY += (ty - this.camY) * k;
+    if (Math.abs(tx - this.camX) < 0.05) this.camX = tx;
+    if (Math.abs(ty - this.camY) < 0.05) this.camY = ty;
+    cam.setScroll(Math.round(this.camX), Math.round(this.camY));
   }
 
-  private setFrame(walking: boolean) {
-    const motion = motionSettings(this.deps.store.getState().reducedMotion);
-    if (this.facing === "up") {
-      this.player.setTexture("player-back");
-      return;
-    }
+  /** 플레이어를 카메라 기준으로 반올림해 그린다(카메라와 플레이어가 따로 반올림되어 1px씩 떨리지 않게) */
+  private drawPlayer() {
+    const T = this.deps.world.map.tileSize;
+    const wx = this.pos.x * T + PLAYER_LEFT;
+    const wy = this.pos.y * T;
+    const sx = Math.round(this.camX);
+    const sy = Math.round(this.camY);
+    this.player.setPosition(sx + Math.round(wx - this.camX), sy + Math.round(wy - this.camY));
+    this.player.setDepth(Math.max(depthOfRow(Math.round(this.pos.y)) + 5, this.labelDepth + 2));
+
+    const pose = walkPose(this.walkMs, this.reduced);
+    const base = this.facing === "up" ? "player-back" : "player";
+    const key = pose === "stand" ? base : `${base}-${pose}`;
+    if (this.player.texture.key !== key) this.player.setTexture(key);
     this.player.setFlipX(this.facing === "left");
-    if (!walking || !motion.walkAnimation) this.player.setTexture("player");
-    else this.player.setTexture(this.walkFrame % 2 === 0 ? "player-a" : "player-b");
   }
 
   /** 다음 칸으로 한 걸음. 갈 수 있으면 true */
@@ -161,7 +240,6 @@ class WorldScene extends Phaser.Scene {
     const nx = this.tile.x + d.x;
     const ny = this.tile.y + d.y;
     if (!canMoveTo(world, nx, ny)) {
-      this.setFrame(false);
       // 막힌 칸에 처음 부딪힐 때만 살짝 흔든다(줄인 움직임이면 끔)
       const bump = `${nx},${ny}`;
       if (bump !== this.lastBump) {
@@ -174,33 +252,63 @@ class WorldScene extends Phaser.Scene {
     this.from = { ...this.tile };
     this.tile = { x: nx, y: ny };
     this.moving = true;
-    this.walkFrame++;
     // 걸음을 시작할 때 도착 칸을 알린다(테스트용 data-player-x/y, 말풍선, 구역)
     store.getState().setPlayer(nx, ny);
     return true;
   }
 
-  update(_time: number, delta: number) {
-    let budget = delta;
-    if (!this.moving) {
-      if (!this.tryStep()) return;
+  /** 칸 단위 이동. 도착한 프레임에 남은 시간으로 바로 다음 칸을 이어 걸어 칸 경계에서 멈칫하지 않는다 */
+  private stepMovement(delta: number) {
+    if (!this.moving && !this.tryStep()) {
+      this.pos = { ...this.tile };
+      this.walkMs = null;
+      return;
     }
-    this.progress += budget / STEP_MS;
-    budget = 0;
+    this.progress += delta / STEP_MS;
     while (this.progress >= 1) {
       const carry = this.progress - 1;
       this.moving = false;
       this.progress = 0;
-      this.placePlayer(this.tile.x, this.tile.y);
-      if (!this.tryStep()) {
-        this.setFrame(false);
-        return;
-      }
+      if (!this.tryStep()) break;
       this.progress = carry;
     }
-    const t = this.progress;
-    this.placePlayer(this.from.x + (this.tile.x - this.from.x) * t, this.from.y + (this.tile.y - this.from.y) * t);
-    this.setFrame(true);
+    if (this.moving) {
+      const t = this.progress;
+      this.pos = { x: this.from.x + (this.tile.x - this.from.x) * t, y: this.from.y + (this.tile.y - this.from.y) * t };
+      this.walkMs = this.walkMs === null ? 0 : this.walkMs + delta;
+    } else {
+      this.pos = { ...this.tile };
+      this.walkMs = null;
+    }
+  }
+
+  /** 구역 표지가 HUD(구역 이름·진행 칩·오른쪽 버튼) 밑으로 들어가면 흐리게 감춘다 */
+  private updateLabels(delta: number) {
+    const read = this.deps.hudRects;
+    if (!read) return;
+    this.hudAge += delta;
+    if (this.hudAge >= HUD_REFRESH_MS) {
+      this.hud = read();
+      this.hudAge = 0;
+    }
+    const sx = Math.round(this.camX);
+    const sy = Math.round(this.camY);
+    const step = this.reduced ? 1 : delta / LABEL_FADE_MS;
+    for (const l of this.labels) {
+      const screen = { ...l.rect, x: l.rect.x - sx, y: l.rect.y - sy };
+      const target = this.hud.some((h) => rectsOverlap(screen, h, 8)) ? 0 : 1;
+      if (l.alpha === target) continue;
+      l.alpha = target > l.alpha ? Math.min(target, l.alpha + step) : Math.max(target, l.alpha - step);
+      for (const p of l.parts) p.setAlpha(l.alpha);
+    }
+  }
+
+  update(_time: number, rawDelta: number) {
+    const delta = Math.min(rawDelta, MAX_DELTA_MS);
+    this.stepMovement(delta);
+    this.followCamera(delta);
+    this.drawPlayer();
+    this.updateLabels(delta);
   }
 }
 

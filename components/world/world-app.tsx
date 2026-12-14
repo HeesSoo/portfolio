@@ -134,7 +134,9 @@ export function WorldApp({ resume, world }: { resume: Resume; world: World }) {
       }
       if (e.repeat) return;
       if (e.key === "e" || e.key === "E" || e.key === "Enter" || e.key === " ") {
-        if (isInteractiveTarget(e.target)) return;
+        // Enter·Space는 포커스된 링크·버튼의 기본 동작에 맡긴다. E는 그런 동작이 없으니
+        // 포커스가 HUD·보기 버튼 등에 남아 있어도(좁은 화면 포함) 살펴보기로 쓴다
+        if (e.key !== "e" && e.key !== "E" && isInteractiveTarget(e.target)) return;
         e.preventDefault(); // Enter가 새로 포커스 받은 닫기 버튼을 누르지 않게
         if (e.key === " ") swallowSpaceUp = true;
         interact();
@@ -189,6 +191,12 @@ export function WorldApp({ resume, world }: { resume: Resume; world: World }) {
           data-reduced-motion={reducedMotion ? "true" : "false"}
           tabIndex={-1}
           aria-label="포트폴리오 월드"
+          onPointerDown={(e) => {
+            // Phaser가 마우스 누름의 기본 동작을 막아 포커스가 건너뛰기 링크 등에 남는다.
+            // 게임 화면(버튼·링크가 아닌 곳)을 누르면 포커스를 게임으로 옮긴다
+            if (isInteractiveTarget(e.target)) return;
+            if (document.activeElement !== e.currentTarget && !e.currentTarget.querySelector("canvas:focus")) focusGame();
+          }}
         >
           {status !== "error" && zoneFont ? <GameCanvas key={attempt} zoneFont={zoneFont} kinds={kinds} /> : null}
           {status === "ready" ? (

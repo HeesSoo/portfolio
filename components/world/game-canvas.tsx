@@ -59,6 +59,15 @@ export default function GameCanvas({ zoneFont, kinds }: { zoneFont: string; kind
             bus,
             projectKinds: kinds,
             zoneFont,
+            hudRects: () => {
+              const root = parent.closest(".world");
+              if (!root) return [];
+              const base = parent.getBoundingClientRect();
+              return Array.from(root.querySelectorAll<HTMLElement>("[data-hud-block]"))
+                .map((el) => el.getBoundingClientRect())
+                .filter((r) => r.width > 0 && r.height > 0)
+                .map((r) => ({ x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }));
+            },
             onReady: () => {
               const canvas = handle?.canvas ?? parent.querySelector("canvas");
               if (canvas) {

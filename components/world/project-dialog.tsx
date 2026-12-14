@@ -1,5 +1,6 @@
 "use client";
 // S-03 프로젝트 팝업(D6). 값이 없는 칸은 제목째 그리지 않는다(REQ-19).
+import { useEffect, useRef, type MouseEvent } from "react";
 import { Dialog } from "./dialog";
 import { ExternalIcon } from "./icons";
 import { projectHeading, projectLabel, type Project } from "@/lib/content";
@@ -17,6 +18,10 @@ type Props = {
 
 const numberText = (p: Project, total: number) => (p.no ? `${p.no} / ${total}` : "사이드 프로젝트");
 const navName = (p: Project) => [p.no, projectLabel(p)].filter(Boolean).join(" ");
+/** 비활성 이전/다음은 마우스로 눌러도 포커스를 가져가지 않는다(포커스 테두리가 보이지 않게) */
+const keepFocus = (disabled: boolean) => (e: MouseEvent) => {
+  if (disabled) e.preventDefault();
+};
 
 export function ProjectDialog({ projects, index, seen, world, onShow, onClose, returnFocus }: Props) {
   const p = projects[index];
@@ -26,6 +31,15 @@ export function ProjectDialog({ projects, index, seen, world, onShow, onClose, r
   const place = p.kind === "side" ? (world.areas?.find((a) => a.zone === p.zone)?.name ?? zoneName(world, p.zone)) : zoneName(world, p.zone);
   const kindText = p.kind === "side" ? "사이드 프로젝트" : "업무 프로젝트";
   const who = [p.company, p.companyRole].filter(Boolean).join(" · ");
+  const prevRef = useRef<HTMLButtonElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+
+  // 누르던 버튼이 끝(01의 이전, Reviewer의 다음)에서 비활성이 되면 포커스를 반대쪽 버튼으로 옮긴다
+  useEffect(() => {
+    const active = document.activeElement;
+    if (!prev && active === prevRef.current) nextRef.current?.focus();
+    else if (!next && active === nextRef.current) prevRef.current?.focus();
+  }, [prev, next]);
 
   return (
     <Dialog
@@ -48,9 +62,12 @@ export function ProjectDialog({ projects, index, seen, world, onShow, onClose, r
         <>
           <button
             type="button"
+            ref={prevRef}
             className="btn btn--secondary nav-btn"
             aria-label={prev ? `이전 프로젝트: ${navName(prev)}` : "이전 프로젝트"}
             aria-disabled={prev ? undefined : "true"}
+            tabIndex={prev ? undefined : -1}
+            onMouseDown={keepFocus(!prev)}
             onClick={() => prev && onShow(index - 1)}
           >
             <span aria-hidden="true">←</span>
@@ -64,9 +81,12 @@ export function ProjectDialog({ projects, index, seen, world, onShow, onClose, r
           </ol>
           <button
             type="button"
+            ref={nextRef}
             className="btn btn--primary nav-btn"
             aria-label={next ? `다음 프로젝트: ${navName(next)}` : "다음 프로젝트"}
             aria-disabled={next ? undefined : "true"}
+            tabIndex={next ? undefined : -1}
+            onMouseDown={keepFocus(!next)}
             onClick={() => next && onShow(index + 1)}
           >
             <span className="only-desk">{next ? navName(next) : "다음"}</span>
