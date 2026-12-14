@@ -2,6 +2,9 @@
 // Phaser 캔버스. next/dynamic(ssr:false)으로만 불린다(D1). 캔버스·WebGL을 못 쓰면 오류 상태(REQ-24).
 import { useEffect, useRef } from "react";
 import { useWorldContext } from "./context";
+import { preloadFont, preloadGame, zoneFontFamily } from "./game-preload";
+import { perfInfo, perfMark } from "@/lib/perf-marks";
+import type { ScreenRect } from "@/game/start";
 
 /** 쓸 수 있는 그리기 방식. 둘 다 안 되면 null */
 export function detectRenderer(): "webgl" | "canvas" | null {
@@ -22,7 +25,54 @@ export function detectRenderer(): "webgl" | "canvas" | null {
 
 const READY_TIMEOUT_MS = 20_000;
 
-export default function GameCanvas({ zoneFont, kinds }: { zoneFont: string; kinds: Record<string, "work" | "side"> }) {
+/**
+ * 구역 표지가 피할 HUD 상자(캔버스 기준). 매번 getBoundingClientRect를 부르지 않고 캐시해 두었다가
+ * HUD 크기·창 크기가 바뀌거나 HUD 요소가 생기고 없어질 때만 다시 잰다(tests/perf/baseline.md 3장 6번).
+ */
+function hudRectsReader(parent: HTMLElement) {
+  const root = parent.closest<HTMLElement>(".world");
+  let cache: ScreenRect[] | null = null;
+  const dirty = () => {
+    cache = null;
+  };
+  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(dirty) : null;
+  const observeBlocks = () => {
+    if (!root || !ro) return;
+    ro.disconnect();
+    ro.observe(parent);
+    root.querySelectorAll<HTMLElement>("[data-hud-block]").forEach((el) => ro.observe(el));
+  };
+  const mo =
+    root && typeof MutationObserver !== "undefined"
+      ? new MutationObserver(() => {
+          dirty();
+          observeBlocks();
+        })
+      : null;
+  mo?.observe(root!, { childList: true, subtree: true });
+  observeBlocks();
+  window.addEventListener("resize", dirty);
+  return {
+    read: (): ScreenRect[] => {
+      if (!root) return [];
+      // ResizeObserver가 없는 환경이면 예전처럼 매번 잰다
+      if (cache && ro) return cache;
+      const base = parent.getBoundingClientRect();
+      cache = Array.from(root.querySelectorAll<HTMLElement>("[data-hud-block]"))
+        .map((el) => el.getBoundingClientRect())
+        .filter((r) => r.width > 0 && r.height > 0)
+        .map((r) => ({ x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }));
+      return cache;
+    },
+    stop: () => {
+      ro?.disconnect();
+      mo?.disconnect();
+      window.removeEventListener("resize", dirty);
+    },
+  };
+}
+
+export default function GameCanvas({ kinds }: { kinds: Record<string, "work" | "side"> }) {
   const ref = useRef<HTMLDivElement>(null);
   const { store, input, bus, world } = useWorldContext();
 
@@ -31,10 +81,12 @@ export default function GameCanvas({ zoneFont, kinds }: { zoneFont: string; kind
     if (!parent) return;
     let cancelled = false;
     let handle: { destroy: () => void; canvas: HTMLCanvasElement | null } | null = null;
+    let hud: ReturnType<typeof hudRectsReader> | null = null;
     const fail = () => {
       if (!cancelled) store.getState().setStatus("error");
     };
     const renderer = detectRenderer();
+    perfInfo.renderer = renderer ?? "none";
     if (!renderer) {
       fail();
       return;
@@ -42,14 +94,13 @@ export default function GameCanvas({ zoneFont, kinds }: { zoneFont: string; kind
     const timer = setTimeout(() => {
       if (store.getState().status === "loading") fail();
     }, READY_TIMEOUT_MS);
-    // 구역 표지를 Galmuri로 그리려고 글꼴을 먼저 불러 둔다(최대 3초, 못 불러도 계속)
-    const fontReady = Promise.race([
-      document.fonts?.load(`22px ${zoneFont}`).catch(() => undefined) ?? Promise.resolve(),
-      new Promise((r) => setTimeout(r, 3000)),
-    ]);
-    Promise.all([import("@/game/start"), fontReady])
+    // 구역 표지를 Galmuri로 그리려고 글꼴을 기다린다(서브셋·preload라 대개 바로, 최대 FONT_WAIT_MS, 못 불러도 계속).
+    // 게임 청크는 이미 받기 시작했다(preloadGame). 둘을 함께 기다린다
+    const zoneFont = zoneFontFamily();
+    Promise.all([preloadGame(), preloadFont(zoneFont)])
       .then(([{ startGame }]) => {
         if (cancelled) return;
+        hud = hudRectsReader(parent);
         handle = startGame(
           parent,
           {
@@ -59,16 +110,9 @@ export default function GameCanvas({ zoneFont, kinds }: { zoneFont: string; kind
             bus,
             projectKinds: kinds,
             zoneFont,
-            hudRects: () => {
-              const root = parent.closest(".world");
-              if (!root) return [];
-              const base = parent.getBoundingClientRect();
-              return Array.from(root.querySelectorAll<HTMLElement>("[data-hud-block]"))
-                .map((el) => el.getBoundingClientRect())
-                .filter((r) => r.width > 0 && r.height > 0)
-                .map((r) => ({ x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }));
-            },
+            hudRects: () => hud?.read() ?? [],
             onReady: () => {
+              perfMark("ready");
               const canvas = handle?.canvas ?? parent.querySelector("canvas");
               if (canvas) {
                 canvas.setAttribute("tabindex", "-1");
@@ -84,9 +128,10 @@ export default function GameCanvas({ zoneFont, kinds }: { zoneFont: string; kind
     return () => {
       cancelled = true;
       clearTimeout(timer);
+      hud?.stop();
       handle?.destroy();
     };
-  }, [store, input, bus, world, kinds, zoneFont]);
+  }, [store, input, bus, world, kinds]);
 
   return <div ref={ref} className="game-canvas" />;
 }

@@ -32,6 +32,7 @@ import {
 import type { WorldStore } from "@/lib/store";
 import type { InputState } from "@/lib/input";
 import type { GameBus } from "@/lib/game-bus";
+import { perfMark } from "@/lib/perf-marks";
 
 /** 원본 32px → 화면 32px(정수배 ×1, design/handoff/v0.2-art.md) */
 const SCALE = 1;
@@ -116,6 +117,7 @@ class WorldScene extends Phaser.Scene {
   }
 
   create() {
+    perfMark("create-start");
     const { world, store } = this.deps;
     const T = world.map.tileSize;
     const W = world.map.width * T;
@@ -197,6 +199,7 @@ class WorldScene extends Phaser.Scene {
     this.drawPlayer();
 
     this.game.events.on(Phaser.Core.Events.POST_RENDER, this.publishCamera, this);
+    perfMark("create-end");
     this.deps.onReady();
   }
 
