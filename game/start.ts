@@ -23,16 +23,18 @@ import {
   FLOWER,
   START_MARK,
   METRIC_STAR,
+  TILES,
   objectArt,
+  objectArtKey,
+  tileName,
   type PixelArt,
 } from "@/lib/pixel-art";
-import { tileColor } from "@/lib/map-colors";
 import type { WorldStore } from "@/lib/store";
 import type { InputState } from "@/lib/input";
 import type { GameBus } from "@/lib/game-bus";
 
-/** 원본 16px → 화면 32px(정수배 ×2) */
-const SCALE = 2;
+/** 원본 32px → 화면 32px(정수배 ×1, design/handoff/v0.2-art.md) */
+const SCALE = 1;
 /** 한 칸 걷는 시간(ms) */
 const STEP_MS = 110;
 /** 한 프레임에서 셈할 최대 시간(ms). 탭을 오래 비웠다 돌아와도 여러 칸을 한꺼번에 뛰지 않게 */
@@ -64,9 +66,10 @@ const depthOfRow = (row: number) => 10 + row * 10;
 
 const hex = (c: string) => Number.parseInt(c.slice(1), 16);
 
+/** 사각형을 배열 순서대로 칠한다. 반투명 색(바닥 그림자, JSON alpha)은 그 알파로 */
 function drawArt(g: Phaser.GameObjects.Graphics, art: PixelArt, left: number, top: number, scale = SCALE) {
-  for (const [x, y, w, h, color] of art.rects) {
-    g.fillStyle(hex(color), 1);
+  for (const [x, y, w, h, color, alpha] of art.rects) {
+    g.fillStyle(hex(color), alpha);
     g.fillRect(left + x * scale, top + y * scale, w * scale, h * scale);
   }
 }
@@ -118,26 +121,36 @@ class WorldScene extends Phaser.Scene {
     const W = world.map.width * T;
     const H = world.map.height * T;
 
-    // 바닥(타일·꽃·시작 표시)은 한 장의 텍스처로 그린다
-    const g = this.make.graphics({}, false);
+    // 바닥: 타일 그림(design/art/pixel-art-32.json의 tiles)을 이름마다 32×32 텍스처로 한 번 만들고(24장), 칸마다 찍어 RenderTexture 한 장으로 굽는다.
+    // 칸마다 사각형을 다시 칠하지 않는다(그리기 명령 17만 → 약 4천, tests/perf/map-bake.test.ts).
+    // 꽃·시작 표시도 바닥에 함께 굽는다(통과 가능, 앞뒤 순서 없음).
+    const cellTile: string[] = [];
     for (let y = 0; y < world.map.height; y++)
       for (let x = 0; x < world.map.width; x++) {
-        g.fillStyle(hex(tileColor(world, x, y)), 1);
-        g.fillRect(x * T, y * T, T, T);
+        const name = tileName(world, x, y);
+        const art = TILES[name];
+        if (!art) throw new Error(`tile ${name} 없음`);
+        makeTexture(this, `tile-${name}`, art);
+        cellTile.push(`tile-${name}`);
       }
-    for (const [x, y] of world.layout?.flowers ?? []) drawArt(g, FLOWER, x * T, y * T);
-    drawArt(g, START_MARK, world.map.start.x * T, world.map.start.y * T);
-    g.generateTexture("map", W, H);
-    g.destroy();
-    this.add.image(0, 0, "map").setOrigin(0, 0).setDepth(0);
+    makeTexture(this, "flower", FLOWER);
+    makeTexture(this, "start-mark", START_MARK);
+    const floor = this.add.renderTexture(0, 0, W, H).setOrigin(0, 0).setDepth(0);
+    floor.beginDraw();
+    cellTile.forEach((key, i) => floor.batchDrawFrame(key, undefined, (i % world.map.width) * T, Math.floor(i / world.map.width) * T));
+    for (const [x, y] of world.layout?.flowers ?? []) floor.batchDrawFrame("flower", undefined, x * T, y * T);
+    floor.batchDrawFrame("start-mark", undefined, world.map.start.x * T, world.map.start.y * T);
+    floor.endDraw();
 
     // 나무·소품은 따로 세워 y 순서로 앞뒤를 정한다(위 칸이면 뒤, 아래 칸이면 앞)
     makeTexture(this, "tree", TREE);
     for (const [x, y] of world.layout?.trees ?? []) this.add.image(x * T, y * T, "tree").setOrigin(0, 0).setDepth(depthOfRow(y));
     makeTexture(this, "metric-star", METRIC_STAR);
     for (const o of world.objects) {
-      const art = objectArt(o.kind, o.mark, o.projectId ? this.deps.projectKinds[o.projectId] : undefined);
-      const key = `obj-${o.id}`;
+      const projectKind = o.projectId ? this.deps.projectKinds[o.projectId] : undefined;
+      const art = objectArt(o.kind, o.mark, projectKind);
+      // 같은 그림(전시대 등)은 텍스처 하나를 같이 쓴다
+      const key = `obj-${objectArtKey(o.kind, o.mark, projectKind)}`;
       makeTexture(this, key, art);
       const left = o.x * T + Math.round((T - art.w * SCALE) / 2);
       this.add.image(left, o.y * T + (T - art.h * SCALE), key).setOrigin(0, 0).setDepth(depthOfRow(o.y));

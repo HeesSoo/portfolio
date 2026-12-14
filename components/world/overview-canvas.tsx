@@ -2,7 +2,7 @@
 // 미니맵·큰 지도 바닥: 칸마다 색 사각형을 직접 그린다(design/handoff/v0.1.md 2장).
 import { useEffect, useRef } from "react";
 import { drawOverview } from "@/lib/map-colors";
-import { PALETTE } from "@/lib/pixel-art";
+import { PALETTE } from "@/lib/palette";
 import type { World } from "@/lib/world";
 
 export function objectColor(kinds: Record<string, "work" | "side">) {

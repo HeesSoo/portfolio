@@ -1,220 +1,121 @@
-// 코드로 그리는 픽셀 그림(design/handoff/v0.1.md 4장). [x, y, w, h, 색] — 원본 16px 격자.
-export type PixelRect = readonly [number, number, number, number, string];
+// 픽셀 그림(design/handoff/v0.2-art.md). 원본 32px 격자, 화면 배율 ×1.
+// 값은 design/art/pixel-art-32.json(디자인 기준 데이터)을 그대로 읽는다. 손으로 옮겨 적지 않는다.
+// 이 파일은 그림 JSON을 함께 불러오므로 첫 화면 코드에서 import하지 않는다(게임 청크·내 정보 팝업에서 지연으로만).
+import artJson from "@/design/art/pixel-art-32.json";
+import type { World } from "./world";
+import { tileKind } from "./world";
+
+export { PALETTE } from "./palette";
+
+/** [x, y, w, h, 색(#RRGGBB), 불투명도(0~1)] — 배열 순서대로 칠한다(뒤가 위) */
+export type PixelRect = readonly [number, number, number, number, string, number];
 export type PixelArt = { w: number; h: number; rects: readonly PixelRect[] };
 
-export const PALETTE = {
-  ink: "#1E2235",
-  cream: "#FFF6E5",
-  sky: "#2F6BC7",
-  sunset: "#F08A3C",
-  grass: "#6BAA4F",
-  wood: "#7A4E33",
-  woodLight: "#9C6A47",
-  hair: "#3A2A20",
-  skin: "#F2C9A0",
-  sand: "#E2C48A",
-  ice: "#BFDCEB",
-} as const;
+type RawArt = { w: number; h: number; rects: [number, number, number, number, string][] };
+type ArtJson = { grid: number; palette: Record<string, string>; alpha: Record<string, number>; sprites: Record<string, RawArt>; tiles: Record<string, RawArt> };
 
-const P = PALETTE;
+const data = artJson as unknown as ArtJson;
 
-function person(clothes: string, extra: PixelRect[] = [], legs: PixelRect[] = [
-  [3, 13, 2, 3, P.ink],
-  [7, 13, 2, 3, P.ink],
-]): PixelArt {
+/** 원본 격자(px) */
+export const ART_GRID = data.grid;
+
+function convert(a: RawArt): PixelArt {
   return {
-    w: 12,
-    h: 16,
-    rects: [
-      [3, 0, 6, 2, P.hair],
-      ...extra,
-      [3, 2, 6, 5, P.skin],
-      [4, 4, 1, 1, P.ink],
-      [7, 4, 1, 1, P.ink],
-      [2, 7, 8, 6, clothes],
-      ...legs,
-    ],
+    w: a.w,
+    h: a.h,
+    rects: a.rects.map(([x, y, w, h, name]) => {
+      const color = data.palette[name];
+      if (!color) throw new Error(`pixel-art: 팔레트에 없는 색 ${name}`);
+      return [x, y, w, h, color, data.alpha[name] ?? 1] as const;
+    }),
   };
 }
 
-export const PLAYER = person(P.sky);
+const sprite = (key: string) => {
+  const a = data.sprites[key];
+  if (!a) throw new Error(`pixel-art: 스프라이트 ${key} 없음`);
+  return convert(a);
+};
+
+export const PLAYER = sprite("PLAYER");
 /** 걷기 두 동작(다리 번갈아) */
-export const PLAYER_WALK_A = person(P.sky, [], [
-  [3, 13, 2, 3, P.ink],
-  [7, 13, 2, 2, P.ink],
-]);
-export const PLAYER_WALK_B = person(P.sky, [], [
-  [3, 13, 2, 2, P.ink],
-  [7, 13, 2, 3, P.ink],
-]);
-/** 뒤돌아 선 모습(위로 걸을 때): 얼굴 대신 머리카락 */
-function back(legs: PixelRect[] = [
-  [3, 13, 2, 3, P.ink],
-  [7, 13, 2, 3, P.ink],
-]): PixelArt {
-  return {
-    w: 12,
-    h: 16,
-    rects: [[3, 0, 6, 7, P.hair], [2, 7, 8, 6, P.sky], ...legs],
-  };
+export const PLAYER_WALK_A = sprite("PLAYER_WALK_A");
+export const PLAYER_WALK_B = sprite("PLAYER_WALK_B");
+/** 뒤돌아 선 모습(위로 걸을 때) */
+export const PLAYER_BACK = sprite("PLAYER_BACK");
+export const PLAYER_BACK_A = sprite("PLAYER_BACK_A");
+export const PLAYER_BACK_B = sprite("PLAYER_BACK_B");
+export const NPC = sprite("NPC");
+export const BOOTH_WORK = sprite("BOOTH_WORK");
+export const BOOTH_METRIC = sprite("BOOTH_METRIC");
+export const BOOTH_SIDE = sprite("BOOTH_SIDE");
+export const METRIC_STAR = sprite("METRIC_STAR");
+export const SIGN = sprite("SIGN");
+export const FRAME = sprite("FRAME");
+export const MAILBOX = sprite("MAILBOX");
+export const BOARD = sprite("BOARD");
+export const DOOR = sprite("DOOR");
+export const START_MARK = sprite("START_MARK");
+export const TREE = sprite("TREE");
+export const FLOWER = sprite("FLOWER");
+
+/** 타일 그림(이름 → 32×32). 이름 규칙은 tileName */
+export const TILES: Readonly<Record<string, PixelArt>> = Object.fromEntries(Object.entries(data.tiles).map(([k, v]) => [k, convert(v)]));
+
+export type ObjectArtKey = "NPC" | "SIGN" | "FRAME" | "MAILBOX" | "BOARD" | "DOOR" | "BOOTH_WORK" | "BOOTH_METRIC" | "BOOTH_SIDE";
+
+const OBJECT_ART: Record<ObjectArtKey, PixelArt> = { NPC, SIGN, FRAME, MAILBOX, BOARD, DOOR, BOOTH_WORK, BOOTH_METRIC, BOOTH_SIDE };
+
+/** 대상 종류 → 그림 키(인계 3장). 전시대: side → BOOTH_SIDE, metric → BOOTH_METRIC, 나머지 → BOOTH_WORK */
+export function objectArtKey(kind: string, mark?: string, projectKind?: "work" | "side"): ObjectArtKey {
+  switch (kind) {
+    case "npc":
+      return "NPC";
+    case "sign":
+      return "SIGN";
+    case "frame":
+      return "FRAME";
+    case "mailbox":
+      return "MAILBOX";
+    case "board":
+      return "BOARD";
+    case "door":
+      return "DOOR";
+    default:
+      return projectKind === "side" ? "BOOTH_SIDE" : mark === "metric" ? "BOOTH_METRIC" : "BOOTH_WORK";
+  }
 }
-export const PLAYER_BACK = back();
-/** 뒷모습 걷기 두 동작(다리 번갈아) */
-export const PLAYER_BACK_A = back([
-  [3, 13, 2, 3, P.ink],
-  [7, 13, 2, 2, P.ink],
-]);
-export const PLAYER_BACK_B = back([
-  [3, 13, 2, 2, P.ink],
-  [7, 13, 2, 3, P.ink],
-]);
-
-export const NPC = person(P.sunset, [
-  [2, 1, 1, 5, P.hair],
-  [9, 1, 1, 5, P.hair],
-]);
-
-export function boothArt(screen: string): PixelArt {
-  return {
-    w: 16,
-    h: 16,
-    rects: [
-      [2, 1, 12, 9, P.ink],
-      [3, 2, 10, 7, screen],
-      [4, 3, 4, 1, P.cream],
-      [7, 10, 2, 2, P.ink],
-      [2, 12, 12, 4, P.wood],
-      [2, 12, 12, 1, P.woodLight],
-    ],
-  };
-}
-
-export const METRIC_STAR: PixelArt = {
-  w: 10,
-  h: 10,
-  rects: [
-    [3, 0, 4, 10, P.ink],
-    [0, 3, 10, 4, P.ink],
-    [1, 1, 8, 8, P.ink],
-    [4, 1, 2, 8, P.sunset],
-    [1, 4, 8, 2, P.sunset],
-    [2, 2, 6, 6, P.sunset],
-  ],
-};
-
-export const SIGN: PixelArt = {
-  w: 16,
-  h: 16,
-  rects: [
-    [1, 1, 14, 9, P.ink],
-    [2, 2, 12, 7, P.sand],
-    [4, 4, 8, 1, P.ink],
-    [4, 6, 6, 1, P.ink],
-    [7, 10, 2, 6, P.wood],
-  ],
-};
-
-export const FRAME: PixelArt = {
-  w: 16,
-  h: 16,
-  rects: [
-    [2, 1, 12, 12, P.ink],
-    [3, 2, 10, 10, P.cream],
-    [5, 4, 6, 1, P.ink],
-    [5, 6, 6, 1, P.ink],
-    [5, 8, 4, 1, P.ink],
-    [6, 13, 4, 3, P.wood],
-  ],
-};
-
-export const MAILBOX: PixelArt = {
-  w: 16,
-  h: 16,
-  rects: [
-    [2, 2, 12, 8, P.ink],
-    [3, 3, 10, 6, P.sunset],
-    [5, 5, 6, 1, P.ink],
-    [7, 10, 2, 6, P.wood],
-  ],
-};
-
-export const BOARD: PixelArt = {
-  w: 16,
-  h: 16,
-  rects: [
-    [1, 1, 14, 11, P.ink],
-    [2, 2, 12, 9, P.cream],
-    [4, 4, 5, 1, P.ink],
-    [4, 6, 8, 1, P.ink],
-    [4, 8, 8, 1, P.ink],
-    [3, 12, 2, 4, P.wood],
-    [11, 12, 2, 4, P.wood],
-  ],
-};
-
-export const DOOR: PixelArt = {
-  w: 16,
-  h: 16,
-  rects: [
-    [3, 0, 10, 16, P.wood],
-    [4, 1, 8, 15, P.sky],
-    [5, 2, 6, 5, P.ice],
-    [10, 9, 1, 2, P.cream],
-  ],
-};
-
-export const START_MARK: PixelArt = {
-  w: 16,
-  h: 16,
-  rects: [
-    [2, 2, 12, 2, P.cream],
-    [2, 12, 12, 2, P.cream],
-    [2, 4, 2, 8, P.cream],
-    [12, 4, 2, 8, P.cream],
-    [6, 6, 4, 4, P.sky],
-  ],
-};
-
-export const TREE: PixelArt = {
-  w: 16,
-  h: 16,
-  rects: [
-    [4, 1, 8, 2, "#2E5A26"],
-    [2, 3, 12, 7, "#2E5A26"],
-    [4, 3, 5, 3, "#4E8A3A"],
-    [3, 10, 10, 1, "#24481E"],
-    [7, 11, 2, 5, P.wood],
-  ],
-};
-
-export const FLOWER: PixelArt = {
-  w: 16,
-  h: 16,
-  rects: [
-    [3, 4, 2, 2, "#F2B5C4"],
-    [10, 9, 2, 2, P.cream],
-    [6, 11, 2, 2, P.sunset],
-    [4, 6, 1, 2, "#3B6E31"],
-    [10, 11, 1, 2, "#3B6E31"],
-  ],
-};
 
 /** 대상 종류 → 그림 */
 export function objectArt(kind: string, mark?: string, projectKind?: "work" | "side"): PixelArt {
+  return OBJECT_ART[objectArtKey(kind, mark, projectKind)];
+}
+
+/**
+ * 맵 칸 → 타일 이름(인계 4장). a·b는 (x + y) 홀수칸이 a.
+ * 관 id는 lib/map-colors.ts hallAt와 같은 기준(layout.halls), exit는 entrance 타일, 관 밖은 entrance로 본다.
+ */
+export function tileName(world: World, x: number, y: number): string {
+  const ab = (x + y) % 2 === 1 ? "a" : "b";
+  const kind = tileKind(world, x, y);
+  const hall = world.layout?.halls.find((h) => x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1);
+  const hid = !hall || hall.id === "exit" ? "entrance" : hall.id;
   switch (kind) {
-    case "npc":
-      return NPC;
-    case "sign":
-      return SIGN;
-    case "frame":
-      return FRAME;
-    case "mailbox":
-      return MAILBOX;
-    case "board":
-      return BOARD;
-    case "door":
-      return DOOR;
+    case "out":
+    case "border":
+    case "bush":
+      return "bush";
+    case "wall":
+      return "wall";
+    case "path":
+      return `path_${ab}`;
+    case "garden":
+      return `garden_${ab}`;
+    case "floor":
+      return `floor_${hid}_${ab}`;
+    case "carpet":
+      return `carpet_${hid}_${y === world.layout?.path.yMin ? "top" : "bottom"}`;
     default:
-      return boothArt(projectKind === "side" ? P.grass : mark === "metric" ? P.sunset : P.sky);
+      return `grass_${ab}`;
   }
 }
