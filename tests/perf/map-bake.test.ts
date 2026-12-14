@@ -2,8 +2,8 @@
 // Phaser 없이 game/start.ts create()의 순수 계산 부분만 재고, 그리기 명령 수를 센다.
 // GPU·캔버스 래스터 시간은 브라우저에서만 잴 수 있다(tests/perf/baseline.md).
 //
-// 실행: npm test(결과 표만 출력) / PERF_STRICT=1 npx vitest run tests/perf(목표 검사)
-// TODO(경량화 개발 뒤): 목표를 맞추면 STRICT를 true로 바꾼다.
+// 실행: npm test 또는 npx vitest run tests/perf(결과 표 출력 + 목표 검사)
+// 경량화 개발(0f72282)이 목표를 맞춰 STRICT를 켰다(QA, tests/perf/result.md). 기본 `npm test`에서 회귀를 막는다.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { world } from "@/lib/content";
@@ -11,7 +11,8 @@ import { tileColor } from "@/lib/map-colors";
 import { tileKind } from "@/lib/world";
 import { FLOWER, START_MARK, TREE, objectArt, PLAYER, METRIC_STAR } from "@/lib/pixel-art";
 
-const STRICT = process.env.PERF_STRICT === "1";
+/** 목표 검사. 경량화 뒤 늘 켠다 */
+const STRICT = true;
 
 /** 개발 목표: 맵 바닥 굽기 그리기 명령 수(타일 텍스처 24장 + 칸마다 1번 찍기 + 꽃·시작 표시) */
 const TARGET_BAKE_COMMANDS = 6_000;
@@ -113,6 +114,8 @@ describe("성능 기준: 시작할 때 맵 굽기(동기)", () => {
     const src = readFileSync(new URL("../../game/start.ts", import.meta.url), "utf8");
     const usesV2Tiles = /pixel-art-32|\btiles\b/.test(src);
     console.log(`  game/start.ts가 v0.2 타일을 씀: ${usesV2Tiles ? "예" : "아니오(굽기 방식 검사 건너뜀)"}`);
+    // 32px 그림(도트 촘촘히)이 들어온 뒤로는 v0.2 타일을 써야 한다(옛 칸마다 칠하기로 돌아가면 실패)
+    if (STRICT) expect(usesV2Tiles).toBe(true);
     if (STRICT && usesV2Tiles) {
       expect(src, "바닥은 타일 텍스처를 칸마다 찍어 굽는다(RenderTexture draw·stamp 등)").toMatch(/RenderTexture|renderTexture|\.stamp\(|\.draw\(/);
       expect(commandsV2Stamp).toBeLessThanOrEqual(TARGET_BAKE_COMMANDS);

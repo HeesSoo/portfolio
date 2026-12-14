@@ -8,15 +8,15 @@
 // - 걸음(setPlayer) 20번 → 컴포넌트별 렌더 수, 카메라 구독을 다시 거는 수
 //
 // 실행
-//   npm test                                         # 결과 표만 출력(지금 코드에서 깨지지 않게)
-//   PERF_STRICT=1 npx vitest run tests/perf          # 개발 목표 기준(TARGET)까지 검사
-// TODO(경량화 개발 뒤): 목표를 맞추면 아래 STRICT를 `true`로 바꿔 기본 `npm test`에서 회귀를 막는다.
+//   npm test 또는 npx vitest run tests/perf          # 결과 표 출력 + 목표 기준(TARGET) 검사
+// 경량화 개발(0f72282~5a41804)이 목표를 맞춰 STRICT를 켰다(QA, tests/perf/result.md). 기본 `npm test`에서 회귀를 막는다.
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Profiler, useEffect, type ProfilerOnRenderCallback } from "react";
 import { act, cleanup, render } from "@testing-library/react";
 import type { WorldContextValue } from "@/components/world/context";
 
-const STRICT = process.env.PERF_STRICT === "1";
+/** 목표 검사. 경량화 뒤 늘 켠다(PERF_STRICT 환경 변수는 더 이상 필요 없다) */
+const STRICT = true;
 
 /** 개발 단계 목표(baseline.md "개발 목표"와 같은 숫자) */
 const TARGET = {
@@ -238,8 +238,19 @@ describe("성능 기준: 걸음(칸 이동)마다", () => {
     const trace = traceLayout();
     const t0 = performance.now();
     // 걸음 사이에 카메라 알림 6번(한 걸음 110ms ≈ 6~7프레임)
+    const root = document.querySelector<HTMLElement>('[data-testid="world"]')!;
+    const dot = document.querySelector<HTMLElement>('[data-testid="minimap-player"]')!;
+    const cell = world.map.minimap.width / world.map.width;
+    const sync: string[] = [];
     for (let i = 1; i <= 20; i++) {
       act(() => store.getState().setPlayer(4 + i, 13));
+      // e2e가 읽는 상태 속성(data-player-x/y·data-zone)과 미니맵 점은 setPlayer와 같은 시점에 store 값이어야 한다
+      const st = store.getState();
+      const want = `${st.player.x},${st.player.y},${st.zoneId}`;
+      const got = `${root.dataset.playerX},${root.dataset.playerY},${root.dataset.zone}`;
+      if (got !== want) sync.push(`걸음 ${i}: DOM ${got} / store ${want}`);
+      const dotWant = `translate(${st.player.x * cell + cell / 2 - 4}px, ${st.player.y * cell + cell / 2 - 4}px)`;
+      if (dot.style.transform !== dotWant) sync.push(`걸음 ${i}: 미니맵 점 ${dot.style.transform} / ${dotWant}`);
       act(() => emitFrames(m.ctx, 6, i * 32));
     }
     const ms = performance.now() - t0;
@@ -257,7 +268,10 @@ describe("성능 기준: 걸음(칸 이동)마다", () => {
       ["전체 시간(jsdom, ms)", ms.toFixed(1)],
     ]);
     expect(store.getState().player).toEqual({ x: 24, y: 13 });
+    expect(sync, "상태 속성·미니맵 점이 store와 다르다").toEqual([]);
     if (STRICT) {
+      expect(counts.Minimap ?? 0).toBe(0);
+      expect(counts.Bubble ?? 0).toBeLessThanOrEqual(targetChanges);
       expect(counts.Hud ?? 0).toBeLessThanOrEqual(zoneChanges * TARGET.hudPerZoneChange);
       expect(counts.TouchControls ?? 0).toBeLessThanOrEqual(targetChanges * TARGET.touchPerTargetChange);
       expect(m.onCamera.mock.calls.length).toBeLessThanOrEqual(TARGET.resubscribes);
