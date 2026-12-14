@@ -127,6 +127,22 @@ export function WorldApp({ resume, world }: { resume: Resume; world: World }) {
     });
   }, [store]);
 
+  // `?perf=1`이면 측정 오버레이를 띄운다(없으면 오버레이 코드는 받지도 않는다)
+  useEffect(() => {
+    if (!/[?&]perf=1(?:&|$)/.test(window.location.search)) return;
+    let stop: (() => void) | undefined;
+    let alive = true;
+    import("./perf-overlay")
+      .then((m) => {
+        if (alive) stop = m.startPerfOverlay();
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+      stop?.();
+    };
+  }, []);
+
   // 대화상자가 열리면 이동 입력을 비운다(REQ-12)
   useEffect(() => {
     if (dialog) input.clear();
