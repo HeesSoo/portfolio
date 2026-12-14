@@ -1,7 +1,7 @@
 // 픽셀아트 미리보기 PNG 만들기(외부 패키지 없음, Node 내장 zlib만).
 // 실행(Node 22.18 이상, lib/*.ts를 읽기 위해 타입 지우기 기능을 쓴다):
 //   node design/art/render-preview.mjs            → design/art/preview.png        (새 32px 그림, pixel-art-32.json)
-//   node design/art/render-preview.mjs --before   → design/art/preview-before.png (지금 16px 그림 ×2, lib/pixel-art.ts·map-colors 색)
+//   (--before 모드는 없앴다: v0.1 16px 그림이 lib/pixel-art.ts에서 빠졌다. 비교용 design/art/preview-before.png는 그때 그린 그대로 둔다)
 //   node design/art/render-preview.mjs --zoom 6 --only scene --out /tmp/x.png  (확인용: 배율·구역만 바꿔 그리기)
 // 미리보기 배율은 ×2(화면에서 보이는 크기의 두 배).
 import { readFileSync, writeFileSync } from "node:fs";
@@ -16,10 +16,13 @@ const opt = (name, def) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : def;
 };
-const BEFORE = args.includes("--before");
+if (args.includes("--before")) {
+  console.error("--before 모드는 없앴다: v0.1 16px 그림이 lib/pixel-art.ts에서 빠졌다. 비교 그림은 design/art/preview-before.png(커밋된 파일)를 본다.");
+  process.exit(1);
+}
 const Z = Number(opt("--zoom", 2));
 const ONLY = opt("--only", "all");
-const OUT = opt("--out", join(here, BEFORE ? "preview-before.png" : "preview.png"));
+const OUT = opt("--out", join(here, "preview.png"));
 
 // ───────── PNG ─────────
 const CRC = new Uint32Array(256).map((_, n) => {
@@ -128,26 +131,7 @@ async function loadNew() {
   const tiles = Object.fromEntries(Object.entries(j.tiles).map(([k, v]) => [k, conv(v)]));
   return { sprites, tiles, title: "NEW 32PX ART (X1 IN GAME) - PREVIEW X2" };
 }
-async function loadOld() {
-  const P = await import(pathToFileURL(join(root, "lib/pixel-art.ts")).href);
-  const conv = (a) => ({ w: a.w * 2, h: a.h * 2, scale: 2, rects: a.rects.map(([x, y, w, h, c]) => [x, y, w, h, c, 1]) });
-  const sprites = {};
-  for (const n of ALL_SPRITES) {
-    if (n === "BOOTH_WORK") sprites[n] = conv(P.boothArt(P.PALETTE.sky));
-    else if (n === "BOOTH_METRIC") sprites[n] = conv(P.boothArt(P.PALETTE.sunset));
-    else if (n === "BOOTH_SIDE") sprites[n] = conv(P.boothArt(P.PALETTE.grass));
-    else sprites[n] = conv(P[n]);
-  }
-  const flat = { grass_a: "#6BAA4F", grass_b: "#66A34A", path_a: "#E2C48A", path_b: "#DDBD80", garden_a: "#8CC46B", garden_b: "#84BC63", bush: "#3B6E31", wall: "#7A4E33" };
-  for (const h of HALLS) {
-    flat[`floor_${h}_a`] = HALL_COLORS[h][0];
-    flat[`floor_${h}_b`] = HALL_COLORS[h][1];
-    flat[`carpet_${h}_top`] = flat[`carpet_${h}_bottom`] = HALL_COLORS[h][2];
-  }
-  const tiles = Object.fromEntries(Object.entries(flat).map(([k, c]) => [k, { w: 32, h: 32, scale: 1, rects: [[0, 0, 32, 32, c, 1]] }]));
-  return { sprites, tiles, title: "BEFORE: 16PX ART X2 (V0.1) - PREVIEW X2" };
-}
-const ART = BEFORE ? await loadOld() : await loadNew();
+const ART = await loadNew();
 
 function draw(img, art, x, y, z = Z, flip = false) {
   const s = art.scale * z;
